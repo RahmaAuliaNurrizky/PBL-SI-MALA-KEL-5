@@ -148,7 +148,7 @@ include 'includes/sidebar.php';
 
 <script src="assets/js/pelanggan.js"></script>
 <script>lucide.createIcons();</script>
-<script src="assets/js/autocomplete-alamat.js"></script>
+<script src="assets/js/autocomplete-alamat.js?v=<?= filemtime(__DIR__ . '/assets/js/autocomplete-alamat.js') ?>"></script>
 
 </body>
 </html>

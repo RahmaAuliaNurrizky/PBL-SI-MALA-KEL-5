@@ -93,7 +93,7 @@ a {
     width: 230px;
     background-color: #ffffff;
     border-right: 1px solid #e9edf2;
-    padding: 30px 13px 16px;
+    padding: 30px 18px 16px;
     box-sizing: border-box;
     z-index: 900;
 }
@@ -108,10 +108,10 @@ a {
 .sidebar-link {
     display: flex;
     align-items: center;
-    padding: 13px 20px;
-    border-radius: 17px;
-    font-size: 15px;
-    font-weight: 600;
+    padding: 12px 15px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
     color: #1F4C6D;
     transition: 0.2s ease;
 }
@@ -124,10 +124,12 @@ a {
 .sidebar-link.active {
     background-color: #C1D9EC;
     color: #153b56;
+    font-weight: 800;
 }
 
 .sidebar-logout {
     margin-top: auto;
+    margin-inline: -5px;
     padding: 16px;
     border-top: 1px solid #e5e7eb;
 }
@@ -1704,6 +1706,8 @@ a {
 .profile-avatar {
     width: 64px;
     height: 64px;
+    flex-shrink: 0;
+    aspect-ratio: 1 / 1;
     border-radius: 50%;
     background-color: #c1d9ec;
     color: #005374;
@@ -1728,6 +1732,14 @@ a {
     margin-top: 5px;
     font-size: 14px;
     color: #6b7280;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.profile-header > div:last-child {
+    min-width: 0;
+    flex: 1;
 }
 
 .profile-divider {
@@ -2091,29 +2103,25 @@ a {
     }
 
     .sidebar {
-        position: relative !important;
-        top: auto !important;
-        left: auto !important;
-        bottom: auto !important;
-        display: block;
+        display: none;
+        position: static;
         width: 100% !important;
+        max-width: 100%;
         height: auto;
-        max-height: 0;
-        margin: 0 !important;
-        padding: 0 15px;
-        overflow: hidden;
+        max-height: none;
+        margin: 0;
+        padding: 12px 14px;
+        overflow: visible;
         box-sizing: border-box;
         background: #FFFFFF;
-        border: none;
-        border-top: 1px solid #E9EDF2;
-        box-shadow: 0 4px 10px rgba(0, 83, 116, 0.08);
+        border-right: none;
+        border-bottom: 1px solid #E9EDF2;
+        box-shadow: 0 5px 12px rgba(0, 0, 0, 0.06);
         z-index: 950;
-        transition: max-height 0.35s ease, padding 0.35s ease;
     }
 
-    .sidebar.active {
-        max-height: 500px;
-        padding: 10px 15px;
+    .sidebar.menu-terbuka {
+        display: block;
     }
 
     .sidebar-menu {
@@ -2121,26 +2129,25 @@ a {
         flex-direction: column;
         width: 100%;
         height: auto;
-        gap: 0;
+        gap: 4px;
         overflow: visible;
     }
 
     .sidebar-logout {
-        margin-top: 8px;
+        margin: 8px 0 0;
         padding: 8px 0 0;
     }
 
     .sidebar-link {
-        display: block;
+        display: flex;
         width: 100%;
         box-sizing: border-box;
-        padding: 14px 20px;
+        padding: 10px 15px;
         color: #1F4C6D !important;
         background: #FFFFFF;
         font-size: 14px;
         font-weight: 600;
-        border-bottom: 1px solid #E9EDF2;
-        border-radius: 0;
+        border-radius: 8px;
         white-space: normal;
         transition: background 0.2s ease;
     }
@@ -2155,10 +2162,6 @@ a {
     .sidebar-link:hover {
         background: #EAF3F9;
         color: #005374;
-    }
-
-    .sidebar-overlay {
-        display: none !important;
     }
 
     .main-content {
@@ -2254,36 +2257,6 @@ a {
         width: 100%;
         box-sizing: border-box;
         z-index: 1000;
-    }
-
-    .sidebar.active {
-        max-height: 500px !important;
-        padding: 10px 15px !important;
-    }
-
-    .sidebar-menu {
-        display: flex !important;
-        flex-direction: column !important;
-        width: 100%;
-        gap: 0;
-        overflow: visible !important;
-    }
-
-    .sidebar-link {
-        display: flex !important;
-        width: 100%;
-        box-sizing: border-box;
-        padding: 14px 20px;
-        color: #1F4C6D !important;
-        background: #FFFFFF;
-        border-bottom: 1px solid #E9EDF2;
-        border-radius: 0;
-    }
-
-    .sidebar-link.active {
-        background: #C1D9EC !important;
-        color: #153B56 !important;
-        border-radius: 8px;
     }
 
     .main-content {
@@ -2433,13 +2406,45 @@ a {
         overflow: hidden;
     }
 
-    .sidebar.active {
+    .sidebar.menu-terbuka {
         max-height: calc(100dvh - 72px);
         overflow-y: auto;
     }
 
     .profile-form, .schedule-grid {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .profile-page {
+        padding: 22px 18px;
+    }
+
+    .profile-header {
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .profile-avatar {
+        width: 58px;
+        height: 58px;
+        aspect-ratio: 1 / 1;
+    }
+
+    .profile-avatar svg {
+        width: 27px;
+        height: 27px;
+    }
+
+    .profile-header h2 {
+        font-size: 18px;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-header p {
+        font-size: 13px;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        word-break: break-word;
     }
 
     .order-top, .history-item, .detail-service-item, .detail-total {

@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", function () {
+function initAutocompleteAlamat() {
     const inputAlamat = document.getElementById("alamat");
     const hasilAlamat = document.getElementById("hasil_alamat");
 
@@ -135,8 +135,16 @@ document.addEventListener("DOMContentLoaded", function () {
             tampilkanPesan("Mencari alamat...");
             
             const response = await fetch(url, {
-                signal: controllerPencarian.signal
-            });
+                signal: controllerPencarian.signal,
+                cache: "no-store",
+                mode: "cors"
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", initAutocompleteAlamat);
+            } else {
+                initAutocompleteAlamat();
+            }
 
             if (!response.ok) {
                 throw new Error("Gagal mengambil data alamat.");
