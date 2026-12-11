@@ -19,7 +19,7 @@ require_once __DIR__ . '/../../includes/assets.php';
 
 <body>
     <header class="topbar">
-        <button type="button" class="hamburger" id="hamburger">
+        <button type="button" class="hamburger" id="hamburger" aria-expanded="false" aria-label="Buka menu">
             <i data-lucide="menu"></i>
         </button>
 

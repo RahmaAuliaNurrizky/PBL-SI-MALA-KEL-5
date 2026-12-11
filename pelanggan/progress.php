@@ -28,7 +28,6 @@ $query = "SELECT
             estimasi_selesai,
             alamat_antar_jemput,
             status_pesanan,
-            waktu_update_status,
             total_harga,
             review,
             catatan_review
@@ -85,8 +84,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['kirim_review'])) {
         die('Review gagal disimpan atau pesanan sudah memiliki review.');
     }
 }
-
-$waktu_status = !empty($pesanan['waktu_update_status']) ? date('d M Y, H.i', strtotime($pesanan['waktu_update_status'])) : '-';
 
 $queryDetail = "SELECT
                     l.jenis_layanan,
@@ -223,9 +220,6 @@ include 'includes/sidebar.php';
 
                         <h3><?= htmlspecialchars($step) ?></h3>
 
-                        <?php if ($index === $active_step): ?>
-                            <small><?= htmlspecialchars($waktu_status) ?></small>
-                        <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
             </div>

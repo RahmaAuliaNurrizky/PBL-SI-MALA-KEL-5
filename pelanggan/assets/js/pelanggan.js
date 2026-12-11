@@ -156,21 +156,27 @@ document.addEventListener("DOMContentLoaded", function () {
 document.addEventListener('DOMContentLoaded', function () {
     const hamburger = document.getElementById('hamburger');
     const sidebar = document.querySelector('.sidebar');
-    const overlay = document.getElementById('sidebarOverlay');
 
-    if (hamburger && sidebar && overlay) {
+    if (hamburger && sidebar) {
         hamburger.addEventListener('click', function () {
-            sidebar.classList.toggle('active');
-            overlay.classList.toggle('active');
+            const terbuka = sidebar.classList.toggle('menu-terbuka');
+            hamburger.classList.toggle('aktif', terbuka);
+            hamburger.setAttribute('aria-expanded', terbuka ? 'true' : 'false');
+            hamburger.setAttribute('aria-label', terbuka ? 'Tutup menu' : 'Buka menu');
         });
 
-        overlay.addEventListener('click', function () {
-            sidebar.classList.remove('active');
-            overlay.classList.remove('active');
+        sidebar.querySelectorAll('.sidebar-link').forEach(function (link) {
+            link.addEventListener('click', function () {
+                if (window.innerWidth <= 700) {
+                    sidebar.classList.remove('menu-terbuka');
+                    hamburger.classList.remove('aktif');
+                    hamburger.setAttribute('aria-expanded', 'false');
+                }
+            });
         });
 
     } else {
-        console.error('Elemen hamburger, sidebar, atau overlay tidak ditemukan!');
+        console.error('Elemen hamburger atau sidebar tidak ditemukan!');
     }
 });
 

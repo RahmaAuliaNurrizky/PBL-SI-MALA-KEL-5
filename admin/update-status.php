@@ -13,9 +13,15 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $fileStatus = __DIR__ . '/../includes/status_buka.json';
-$status = isset($_POST['status']) ? 'buka' : 'tutup';
+$status = ($_POST['status'] ?? '') === 'buka' ? 'buka' : 'tutup';
 $dataStatus = ['status' => $status];
-$hasil = file_put_contents($fileStatus, json_encode($dataStatus, JSON_PRETTY_PRINT), LOCK_EX);
+$jsonStatus = json_encode($dataStatus, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+
+if ($jsonStatus === false) {
+    die('Gagal membuat data status laundry.');
+}
+
+$hasil = file_put_contents($fileStatus, $jsonStatus . PHP_EOL, LOCK_EX);
 
 if ($hasil === false) {
     die('Gagal memperbarui status laundry.');

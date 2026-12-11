@@ -2898,6 +2898,7 @@ button.btn-edit-pelanggan:hover {
     grid-column: 1 / -1;
     width: 100%;
     height: 74px;
+    position: relative;
     flex-direction: row;
     justify-content: center;
     align-items: center;
@@ -2911,12 +2912,17 @@ button.btn-edit-pelanggan:hover {
 .akses-item-review svg {
     width: 30px;
     height: 30px;
+    position: absolute;
+    top: 50%;
+    left: 24px;
     display: block;
     margin: 0;
+    transform: translateY(-50%);
     flex-shrink: 0;
 }
 
 .akses-item-review span {
+    width: 100%;
     font-size: 15px;
     font-weight: 700;
     text-align: center;
@@ -3419,9 +3425,9 @@ button.btn-edit-pelanggan:hover {
     display: flex;
     align-items: center;
     gap: 8px;
-    width: 330px;
-    height: 40px;
-    padding: 0 10px;
+    width: min(520px, 100%);
+    height: 44px;
+    padding: 0 12px;
     border: 1px solid #C1D9EC;
     border-radius: 8px;
 }
@@ -3439,7 +3445,7 @@ button.btn-edit-pelanggan:hover {
     border: none;
     outline: none;
     font-family: inherit;
-    font-size: 12px;
+    font-size: 13px;
     color: #34536E;
 }
 
@@ -3452,7 +3458,7 @@ button.btn-edit-pelanggan:hover {
     border: none;
     color: #4289BD;
     font-weight: 700;
-    font-size: 12px;
+    font-size: 13px;
     cursor: pointer;
 }
 
@@ -4498,9 +4504,7 @@ button.btn-edit-pelanggan:hover {
     }
 }
 
-/* =========================================================
-   TOMBOL "LIHAT REVIEW PELANGGAN" DI AKSES CEPAT (dashboard.php)
-   ========================================================= */
+/* === tombol lihat review pelanggan === */
 .akses-item.akses-item-review {
     grid-column: 1 / -1;
 }
@@ -4509,15 +4513,11 @@ button.btn-edit-pelanggan:hover {
     width: 30px;
     height: 30px;
     display: block;
-    margin: 0 auto;
+    margin: 0;
     flex-shrink: 0;
 }
 
-
-/* =========================================================
-   HALAMAN LIHAT REVIEW (lihat-review.php)
-   Ukuran disamakan dengan halaman Kelola Pesanan
-   ========================================================= */
+/* === lihat review pelanggan di admin === */
 .halaman-review .review-top {
     display: flex;
     align-items: center;
@@ -4602,7 +4602,6 @@ button.btn-edit-pelanggan:hover {
     width: 100%;
 }
 
-/* ----- Judul halaman ----- */
 .halaman-review .review-header {
     margin: 20px 0 30px;
 }
@@ -4621,7 +4620,6 @@ button.btn-edit-pelanggan:hover {
     font-size: 13px;
 }
 
-/* ----- Kotak total review ----- */
 .halaman-review .review-summary {
     display: flex;
     align-items: center;
@@ -4665,7 +4663,6 @@ button.btn-edit-pelanggan:hover {
     font-weight: 700;
 }
 
-/* ----- Kartu daftar review ----- */
 .halaman-review .review-card {
     padding: 24px 26px;
     background: #ffffff;
@@ -4704,7 +4701,6 @@ button.btn-edit-pelanggan:hover {
     font-weight: 600;
 }
 
-/* ----- Pencarian ----- */
 .halaman-review .review-search {
     display: flex;
     align-items: center;
@@ -4781,7 +4777,6 @@ button.btn-edit-pelanggan:hover {
     font-size: 13px;
 }
 
-/* ----- Tabel (sama seperti Kelola Pesanan) ----- */
 .halaman-review .review-table-wrapper {
     width: 100%;
     overflow-x: auto;
@@ -4841,7 +4836,6 @@ button.btn-edit-pelanggan:hover {
     color: #243746 !important;
 }
 
-/* Pelanggan: lingkaran huruf depan + nama */
 .halaman-review .pelanggan-info {
     display: flex;
     align-items: center;
@@ -4924,7 +4918,6 @@ button.btn-edit-pelanggan:hover {
     margin: 8px 0 0;
 }
 
-/* ----- Footer dan pagination ----- */
 .halaman-review .review-footer {
     display: flex;
     align-items: center;
@@ -4945,8 +4938,7 @@ button.btn-edit-pelanggan:hover {
     gap: 8px;
 }
 
-.halaman-review .review-pagination a,
-.halaman-review .pagination-disabled {
+.halaman-review .review-pagination a, .halaman-review .pagination-disabled {
     display: inline-flex;
     align-items: center;
     justify-content: center;

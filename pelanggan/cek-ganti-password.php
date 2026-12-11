@@ -4,7 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-if (isset($_SESSION['wajib_ganti_password']) && $_SESSION['wajib_ganti_password'] === true) {
+if (($_SESSION['wajib_ganti_password'] ?? false) === true) {
     header('Location: ubah-password.php');
     exit;
 }

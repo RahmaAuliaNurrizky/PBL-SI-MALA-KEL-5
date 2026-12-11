@@ -481,7 +481,7 @@ echo $daftarHtml;
 </main>
 
 <script defer src="<?= simala_asset('js/dashboard-live.js') ?>"></script>
-<script defer src="<?= simala_asset('js/dashboard.js') ?>"></script>
+<script defer src="assets/js/dashboard.js"></script>
 
 </body>
 </html>
