@@ -43,6 +43,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 hasil.push(bagian);
             }
         });
+
         return hasil.join(", ");
     }
 
@@ -54,6 +55,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // Menampilkan daftar hasil pencarian
     function tampilkanHasil(data) {
         hasilAlamat.innerHTML = "";
+        
         if (!data.features || data.features.length === 0) {
             tampilkanPesan("Alamat tidak ditemukan.");
             return;
@@ -62,6 +64,7 @@ document.addEventListener("DOMContentLoaded", function () {
         data.features.forEach(function (fitur) {
             const properties = fitur.properties;
             const alamatLengkap = formatAlamat(properties);
+            
             if (!alamatLengkap) {
                 return;
             }
@@ -104,6 +107,7 @@ document.addEventListener("DOMContentLoaded", function () {
             tampilkanPesan("Alamat tidak ditemukan.");
             return;
         }
+        
         hasilAlamat.style.display = "block";
     }
 
@@ -129,6 +133,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         try {
             tampilkanPesan("Mencari alamat...");
+            
             const response = await fetch(url, {
                 signal: controllerPencarian.signal
             });
@@ -153,7 +158,9 @@ document.addEventListener("DOMContentLoaded", function () {
     // Ketika pengguna mengetik alamat
     inputAlamat.addEventListener("input", function () {
         const keyword = inputAlamat.value.trim();
+        
         clearTimeout(timeoutPencarian);
+        
         if (controllerPencarian) {
             controllerPencarian.abort();
         }

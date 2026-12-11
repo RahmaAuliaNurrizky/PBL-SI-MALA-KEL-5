@@ -1,4 +1,5 @@
 <?php
+
 require_once __DIR__ . '/cek-ganti-password.php';
 
 if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Pelanggan') {
@@ -7,6 +8,7 @@ if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Pelanggan') {
 }
 
 require_once '../includes/koneksi.php';
+
 $id_user = $_SESSION['id_user'];
 
 $queryLayanan = "SELECT id_layanan, jenis_layanan, harga_per_layanan, satuan, estimasi_hari FROM layanan ORDER BY id_layanan";
@@ -21,6 +23,7 @@ $active_page = "antar_jemput";
 
 include 'includes/header.php';
 include 'includes/sidebar.php';
+
 ?>
 
 <main class="main-content page-content pickup-page">
@@ -40,19 +43,21 @@ include 'includes/sidebar.php';
         <section class="form-section">
             <h2>Pilih Jenis Layanan</h2>
             <div class="form-divider"></div>
+            
             <div id="selectedServices" class="selected-services">
                 <?php if ($layanan_awal !== ''): ?>
+                    
                     <?php 
                     $layanan_ditemukan = false;
                      foreach($layanan_tersedia as $item):
                         if ($item['id_layanan'] == $layanan_awal || $item['jenis_layanan'] == $layanan_awal):
                         $layanan_ditemukan = true;
                     ?>
+                    
                     <div class="selected-service">
                         <input type="hidden" name="layanan[]" value="<?= htmlspecialchars($item['id_layanan']) ?>">
                         <span class="service-number">1</span> 
 
-                        <!-- DIBIKIN OTOMATIS -->
                         <span class="selected-service-name"><?= htmlspecialchars($item['jenis_layanan']) ?></span>
                         <span class="selected-service-price">Rp<?= number_format($item['harga_per_layanan'], 0, ',', '.') ?>/<?= htmlspecialchars($item['satuan']) ?></span>
                         
@@ -82,6 +87,7 @@ include 'includes/sidebar.php';
             <div id="servicePicker" class="service-picker hidden">
                 <select id="serviceSelect">
                     <option value="">Pilih layanan</option>
+                    
                     <?php foreach ($layanan_tersedia as $item): ?>
                         <option
                             value="<?= htmlspecialchars($item['id_layanan']) ?>"
@@ -94,6 +100,7 @@ include 'includes/sidebar.php';
                             /<?= htmlspecialchars($item['satuan']) ?>
                         </option>
                     <?php endforeach; ?>
+
                 </select>
                 <button type="button" id="confirmServiceButton">Tambahkan</button>
             </div>
@@ -133,11 +140,15 @@ include 'includes/sidebar.php';
                 </div>
             </div>
         </section>
+
         <button type="submit" class="confirm-order-button">Konfirmasi Pesanan</button>
+    
     </form>
 </main>
+
 <script src="assets/js/pelanggan.js"></script>
 <script>lucide.createIcons();</script>
 <script src="assets/js/autocomplete-alamat.js"></script>
+
 </body>
 </html>

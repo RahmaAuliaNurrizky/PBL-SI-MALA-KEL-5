@@ -1,7 +1,7 @@
 # SIMALA 
 Sistem Manajemen Laundry Klin Klin 
 
-Aset CSS dan ikon produksi tersedia di `assets/dist` dan ikut disimpan di Git.
+Aset CSS dan ikon produksi tersedia langsung pada file source masing-masing dan ikut disimpan di Git.
 Setelah mengubah class Tailwind, CSS, atau ikon, jalankan `npm ci` lalu
 `npm run build` dan commit hasil build. Server PHP tidak memerlukan Node.js.
 Font dan ikon dimuat lokal; aset statis memakai cache selama tujuh hari

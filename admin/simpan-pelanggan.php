@@ -23,7 +23,6 @@ function tambahPelanggan(PDO $pdo, array $data): array {
         throw new InvalidArgumentException('Nomor WhatsApp tidak valid.');
     }
 
-    // Cek email
     $cekEmail = $pdo->prepare("SELECT id_user FROM users WHERE LOWER(email) = LOWER(:email)");
     $cekEmail->execute([':email' => $email]);
 
@@ -31,11 +30,9 @@ function tambahPelanggan(PDO $pdo, array $data): array {
         throw new InvalidArgumentException('Email sudah terdaftar. Gunakan email lain.');
     }
 
-    // Password sementara
     $passwordSementara = 'Mala' . random_int(1000, 9999);
     $passwordHash = password_hash($passwordSementara, PASSWORD_DEFAULT);
 
-    // Simpan pelanggan
     $sql = "INSERT INTO users (nama_user, email, password, role, no_hp, alamat)
             VALUES (:nama, :email, :password, 'Pelanggan', :no_hp, :alamat)
             RETURNING id_user";
@@ -52,9 +49,9 @@ function tambahPelanggan(PDO $pdo, array $data): array {
 
     $idPelanggan = $stmt->fetchColumn();
 
-    // Pesan WhatsApp
     $pesan = "Halo {$nama},\n\n"
         . "Akun SI-MALA Laundry kamu berhasil dibuat.\n\n"
+        . "Link Website:\nhttps://simala-laundry.vercel.app/\n\n"
         . "Email: {$email}\n"
         . "Password sementara: {$passwordSementara}\n\n"
         . "Silakan login ke SI-MALA dan segera ganti password sementara kamu.\n\n"

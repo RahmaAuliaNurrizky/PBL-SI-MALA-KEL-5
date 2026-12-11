@@ -1,4 +1,5 @@
 <?php
+
 require_once __DIR__ . '/cek-ganti-password.php';
 
 if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Pelanggan') {
@@ -21,6 +22,7 @@ $active_page = "pesanan";
 
 include 'includes/header.php';
 include 'includes/sidebar.php';
+
 ?>
 
 <main class="main-content page-content pickup-page">
@@ -29,6 +31,7 @@ include 'includes/sidebar.php';
         <a href="dashboard.php" class="pickup-back">
             <i data-lucide="chevron-left"></i>
         </a>
+
         <div class="pickup-title">
             <h1>Pesanan Saya</h1>
             <p>Lihat semua pesanan dan status laundry kamu.</p>
@@ -48,12 +51,14 @@ include 'includes/sidebar.php';
                         <th>DETAIL</th>
                     </tr>
                 </thead>
+
                 <tbody>
                     <?php if (empty($pesanan)): ?>
                         <tr>
                             <td colspan="5" style="text-align: center;">Belum ada pesanan.</td>
                         </tr>
                     <?php else: ?>
+
                         <?php foreach ($pesanan as $item): ?>
                             <?php
                             $status = strtolower(trim($item['status_pesanan'] ?? ''));
@@ -66,8 +71,8 @@ include 'includes/sidebar.php';
                                 'diambil' => 'status-diambil',
                                 default => 'status-default'
                             };
-
                             ?>
+                            
                             <tr>
                                 <td class="order-code">#LD-<?= htmlspecialchars($item['id_pesanan']) ?></td>
                                 <td><?= date('d M Y', strtotime($item['tgl_masuk'])) ?></td>
@@ -89,7 +94,9 @@ include 'includes/sidebar.php';
         </div>
     </section>
 </main>
+
 <script src="assets/js/pelanggan.js"></script>
 <script>lucide.createIcons();</script>
+
 </body>
 </html>

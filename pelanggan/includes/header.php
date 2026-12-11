@@ -1,4 +1,9 @@
-<?php require_once __DIR__ . '/../../includes/assets.php'; ?>
+<?php
+
+require_once __DIR__ . '/../../includes/assets.php';
+
+?>
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,10 +12,11 @@
     <link rel="icon" type="image/png" href="<?= simala_asset('img/favicon-64.png') ?>">
     <title>Si-Mala</title>
     <link rel="preload" href="<?= simala_asset('fonts/inter-latin-variable.woff2') ?>" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="<?= simala_asset('dist/app.css') ?>">
-    <link rel="stylesheet" href="<?= simala_asset('dist/pelanggan.css') ?>">
-    <script src="<?= simala_asset('dist/icons.js') ?>"></script>
+    <link rel="stylesheet" href="<?= simala_asset('src/app.css') ?>">
+    <link rel="stylesheet" href="<?= simala_asset('../pelanggan/assets/css/pelanggan.css') ?>">
+    <script src="<?= simala_asset('js/icons.js') ?>"></script>
 </head>
+
 <body>
     <header class="topbar">
         <button type="button" class="hamburger" id="hamburger">

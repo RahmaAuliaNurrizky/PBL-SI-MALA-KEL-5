@@ -1,4 +1,5 @@
 <?php
+
 require_once __DIR__ . '/cek-ganti-password.php';
 
 if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Pelanggan') {
@@ -29,6 +30,7 @@ $nama = $user['nama_user'];
 
 include 'includes/header.php';
 include 'includes/sidebar.php';
+
 ?>
 
 <main class="main-content page-content pickup-page">
@@ -36,6 +38,7 @@ include 'includes/sidebar.php';
         <a href="dashboard.php" class="pickup-back">
             <i data-lucide="chevron-left"></i>
         </a>
+
         <div class="pickup-title">
             <h1>Profil Saya</h1>
             <p>Kelola informasi akun kamu</p>
@@ -98,9 +101,9 @@ include 'includes/sidebar.php';
         </div>
     </section>
 </main>
+
 <script src="assets/js/pelanggan.js"></script>
-<script>
-    lucide.createIcons();
-</script>
+<script>lucide.createIcons();</script>
+
 </body>
 </html>

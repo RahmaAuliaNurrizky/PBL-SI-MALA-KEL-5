@@ -1,4 +1,5 @@
 <?php
+
 require_once __DIR__ . '/cek-ganti-password.php';
 
 if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Pelanggan') {
@@ -66,6 +67,7 @@ $active_page = 'profile';
 
 include __DIR__ . '/includes/header.php';
 include __DIR__ . '/includes/sidebar.php';
+
 ?>
 
 <main class="main-content">
@@ -118,8 +120,7 @@ include __DIR__ . '/includes/sidebar.php';
 </main>
 
 <script src="assets/js/pelanggan.js"></script>
-<script>
-    lucide.createIcons();
-</script>
+<script>lucide.createIcons();</script>
+
 </body>
 </html>

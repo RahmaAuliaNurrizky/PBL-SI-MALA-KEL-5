@@ -1,25 +1,23 @@
 <?php
 
-// Memulai session
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Memeriksa login dan hak akses Admin
 if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Admin') {
     header('Location: ../login.php');
     exit;
 }
 
-// Koneksi dan fungsi simpan pelanggan
 require_once __DIR__ . '/../includes/koneksi.php';
 require_once __DIR__ . '/simpan-pelanggan.php';
 
-// PROSES TAMBAH PELANGGAN MELALUI AJAX
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['tambah_pelanggan'])) {
     header('Content-Type: application/json; charset=utf-8');
+    
     try {
         $hasil = tambahPelanggan($pdo, $_POST);
+
         echo json_encode([
             'success' => true,
             'message' => 'Pelanggan berhasil ditambahkan.',
@@ -31,24 +29,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['tambah_pelanggan'])) 
                 'alamat' => $hasil['alamat']
             ]
         ]);
+
     } catch (InvalidArgumentException $e) {
         http_response_code(422);
-        echo json_encode([
-            'success' => false,
-            'message' => $e->getMessage()
-        ]);
+        echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+
     } catch (PDOException $e) {
         error_log($e->getMessage());
         http_response_code(500);
-        echo json_encode([
-            'success' => false,
-            'message' => 'Terjadi kesalahan database saat menambahkan pelanggan.'
-        ]);
+        echo json_encode(['success' => false, 'message' => 'Terjadi kesalahan database saat menambahkan pelanggan.']);
     }
     exit;
 }
 
-// DATA PELANGGAN
 $page_title = "Tambah Pesanan";
 $active_page = "kelola-pesanan";
 $queryPelanggan = "SELECT id_user, nama_user, no_hp, alamat
@@ -60,7 +53,6 @@ $stmtPelanggan = $pdo->prepare($queryPelanggan);
 $stmtPelanggan->execute();
 $pelanggan = $stmtPelanggan->fetchAll(PDO::FETCH_ASSOC);
 
-// DATA LAYANAN
 $queryLayanan = "SELECT id_layanan, jenis_layanan, harga_per_layanan, satuan, estimasi_hari
                  FROM layanan
                  ORDER BY id_layanan ASC";
@@ -78,7 +70,6 @@ $dataLayananJson = json_encode(
     JSON_HEX_AMP
 );
 
-// Memanggil header dan sidebar
 include __DIR__ . '/includes/header.php';
 include __DIR__ . '/includes/sidebar.php';
 ?>
@@ -146,6 +137,7 @@ include __DIR__ . '/includes/sidebar.php';
 
                 <div class="bagian-form">
                     <h2>Tambah Layanan</h2>
+
                     <div class="tabel-layanan-wrapper">
                         <table class="tabel-layanan">
                             <thead>
@@ -158,15 +150,18 @@ include __DIR__ . '/includes/sidebar.php';
                                     <th>Aksi</th>
                                 </tr>
                             </thead>
+                            
                             <tbody id="daftarLayanan"></tbody>
+                        
                         </table>
                     </div>
+
                     <button type="button" id="btnTambahLayanan" class="edit-add">
                         <span>+</span>
                         Tambah Layanan
                     </button>
+                    
                 </div>
-
                 <hr class="garis-form">
 
                 <div class="bagian-form">
@@ -202,16 +197,14 @@ include __DIR__ . '/includes/sidebar.php';
                     <a href="kelola-pesanan.php" class="btn-batal">Batal</a>
                     <button type="submit" class="btn-simpan">Simpan Pesanan</button>
                 </div>
+
             </form>
         </section>
     </main>
-
-<!-- DATA LAYANAN -->
 <script>
     const dataLayanan = <?= $dataLayananJson ?: '[]' ?>;
 </script>
 
-<!-- JAVASCRIPT TAMBAH PESANAN -->
 <script src="assets/js/tambah-pesanan.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js"></script>
 

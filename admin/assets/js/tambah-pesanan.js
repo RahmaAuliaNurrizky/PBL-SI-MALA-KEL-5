@@ -6,13 +6,16 @@ function formatRupiah(angka) { return 'Rp' + Number(angka).toLocaleString('id-ID
 
 pelangganSelect.addEventListener('change', function () {
     const pilihan = this.options[this.selectedIndex];
+    
     document.getElementById('noHp').value = pilihan.dataset.hp || '';
     document.getElementById('alamat').value = pilihan.dataset.alamat || '';
 });
 
 function tambahBarisLayanan(jumlah = 1, idLayanan = '') {
     const baris = document.createElement('tr');
+    
     let pilihanLayanan = '<option value="">Pilih layanan</option>';
+    
     dataLayanan.forEach(function (info) {
         pilihanLayanan += `
             <option value="${info.id_layanan}">
@@ -75,7 +78,9 @@ function tambahBarisLayanan(jumlah = 1, idLayanan = '') {
     }
 
     selectLayanan.addEventListener('change', aturSatuan);
+    
     inputJumlah.addEventListener('input', hitungTotal);
+    
     baris.querySelector('.btn-hapus-layanan').addEventListener('click', function () {
         if (daftarLayanan.rows.length === 1) {
             alert('Minimal harus ada satu layanan.');
@@ -142,7 +147,6 @@ pilihanWaktuBayar.forEach(function (radio) {
     radio.addEventListener('change', aturMetodePembayaran);
 });
 
-// jalankan saat pertama kali dibuka
 aturMetodePembayaran();
 
 formPesanan.addEventListener('submit', function (event) {
@@ -272,7 +276,9 @@ document.addEventListener('DOMContentLoaded', function () {
         placeholder: 'Ketik atau pilih nama pelanggan...',
         searchField: ['text'],
         onChange: function (value) {
+            
             const pilihan = pelangganSelect.querySelector(`option[value="${CSS.escape(value)}"]`);
+            
             if (pilihan) {
                 noHp.value = pilihan.dataset.hp || '';
                 alamat.value = pilihan.dataset.alamat || '';
