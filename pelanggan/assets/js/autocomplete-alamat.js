@@ -138,13 +138,7 @@ function initAutocompleteAlamat() {
                 signal: controllerPencarian.signal,
                 cache: "no-store",
                 mode: "cors"
-            }
-
-            if (document.readyState === "loading") {
-                document.addEventListener("DOMContentLoaded", initAutocompleteAlamat);
-            } else {
-                initAutocompleteAlamat();
-            }
+            });
 
             if (!response.ok) {
                 throw new Error("Gagal mengambil data alamat.");
@@ -197,4 +191,10 @@ function initAutocompleteAlamat() {
             hasilAlamat.style.display = "block";
         }
     });
-});
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAutocompleteAlamat);
+} else {
+    initAutocompleteAlamat();
+}
