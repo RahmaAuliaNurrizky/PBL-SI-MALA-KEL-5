@@ -1,21 +1,17 @@
 <?php
 
-// Memulai session
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Memeriksa login dan hak akses Admin
 if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Admin') {
     header('Location: ../login.php');
     exit;
 }
 
-// Koneksi database
 require_once __DIR__ . '/../includes/koneksi.php';
 require_once __DIR__ . '/simpan-pelanggan.php';
 
-// ===== PROSES TAMBAH PELANGGAN =====
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['tambah_pelanggan'])) {
     try {
         $hasil = tambahPelanggan($pdo, $_POST);
@@ -37,34 +33,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['tambah_pelanggan'])) 
     }
 }
 
-// ==========================================
-// TAMPIL DATA PELANGGAN
-// ==========================================
 $nama = $_SESSION['nama_user'] ?? 'Admin';
 $page_title = "Data Pelanggan";
 $active_page = "data-pelanggan";
 
-// Jumlah pelanggan per halaman
 $batas = 10;
 
-// Mengambil kata kunci pencarian
 $cari = trim($_GET['cari'] ?? '');
 
-// Mengambil nomor halaman
 $halaman = isset($_GET['halaman']) ? (int) $_GET['halaman'] : 1;
 
 if ($halaman < 1) {
     $halaman = 1;
 }
 
-// ==========================================
-// KONDISI PENCARIAN
-// ==========================================
 $where = "WHERE u.role = 'Pelanggan' AND EXISTS (
                 SELECT 1 
                 FROM pesanan p 
                 WHERE p.id_user = u.id_user 
         )";
+
 $params = [];
 
 if ($cari !== '') {
@@ -83,9 +71,6 @@ if ($cari !== '') {
     $params[':email'] = $keyword;
 }
 
-// ==========================================
-// MENGHITUNG HASIL PENCARIAN
-// ==========================================
 $sqlCount = "SELECT COUNT(*)
              FROM users u
              $where";
@@ -94,16 +79,14 @@ $stmtCount = $pdo->prepare($sqlCount);
 $stmtCount->execute($params);
 $totalData = (int) $stmtCount->fetchColumn();
 
-// Menghitung jumlah halaman
 $totalHalaman = (int) ceil($totalData / $batas);
+
 if ($totalHalaman > 0 && $halaman > $totalHalaman) {
     $halaman = $totalHalaman;
 }
 
-// Menghitung posisi awal data
 $offset = ($halaman - 1) * $batas;
 
-// Mengambil data pelanggan yang pernah memaesan menggunakan subquery
 $sql = "SELECT u.id_user, u.nama_user, u.no_hp, u.email, u.alamat
         FROM users u
         $where
@@ -122,13 +105,12 @@ $stmt->execute();
 
 $pelanggan = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-// Memanggil header dan sidebar
 include __DIR__ . '/includes/header.php';
 include __DIR__ . '/includes/sidebar.php';
+
 ?>
 
 <main class="main-content halaman-pelanggan">
-
     <!-- Judul halaman -->
     <section class="judul-halaman">
         <div>
@@ -336,8 +318,11 @@ include __DIR__ . '/includes/sidebar.php';
     </div>
 </div>
 <?php
+
 unset($_SESSION['linkWhatsApp']);
 endif;
+
 ?>
+
 </body>
 </html>

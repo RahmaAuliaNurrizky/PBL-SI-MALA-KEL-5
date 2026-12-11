@@ -1,4 +1,5 @@
 <?php
+
 session_start();
 
 if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Pelanggan') {
@@ -136,11 +137,9 @@ include __DIR__ . '/includes/sidebar.php';
         </form>
     </section>
 </main>
+
 <script src="assets/js/pelanggan.js"></script>
-<script>
-if (typeof lucide !== 'undefined') {
-    lucide.createIcons();
-}
-</script>
+<script>lucide.createIcons();</script>
+
 </body>
 </html>

@@ -1,4 +1,9 @@
-<?php require_once __DIR__ . '/includes/assets.php'; ?>
+<?php
+
+require_once __DIR__ . '/includes/assets.php';
+
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,9 +12,10 @@
     <link rel="icon" type="image/png" href="<?= simala_asset('img/favicon-64.png') ?>">
     <title>SI-MALA - LOGIN</title>
     <link rel="preload" href="<?= simala_asset('fonts/inter-latin-variable.woff2') ?>" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="<?= simala_asset('dist/app.css') ?>">
-    <link rel="stylesheet" href="<?= simala_asset('dist/auth.css') ?>">
+    <link rel="stylesheet" href="<?= simala_asset('src/app.css') ?>">
+    <link rel="stylesheet" href="<?= simala_asset('css/style.css') ?>">
 </head>
+
 <body>
     <main class="login-page flex min-h-screen flex-col lg:flex-row">
     <!-- left side -->
@@ -68,7 +74,9 @@
         </div>
     </section>
 </main>
-<script defer src="<?= simala_asset('dist/icons.js') ?>"></script>
+
+<script defer src="<?= simala_asset('js/icons.js') ?>"></script>
 <script defer src="assets/js/login-signup.js"></script>
+
 </body>
 </html>

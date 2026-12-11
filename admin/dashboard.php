@@ -1,4 +1,5 @@
 <?php
+
 session_start();
 
 if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Admin') {
@@ -7,14 +8,16 @@ if (!isset($_SESSION['id_user']) || ($_SESSION['role'] ?? '') !== 'Admin') {
 }
 
 session_write_close();
+
 $refresh = ($_GET['refresh'] ?? '') === '1';
 header('Cache-Control: private, no-store');
+
 require_once '../includes/koneksi.php';
+
 $nama = $_SESSION['nama_user'] ?? 'Admin';
 $page_title = "Dashboard";
 $active_page = "dashboard";
 
-// Membaca status operasional laundry dari JSON
 $fileStatus = __DIR__ . '/../includes/status_buka.json';
 $statusLaundry = 'buka';
 
@@ -28,7 +31,6 @@ if (file_exists($fileStatus)) {
 }
 
 $isLaundryBuka = ($statusLaundry === 'buka');
-
 
 // CTE untuk menghitung jumlah pesanan berdasarkan status pesanannya
 $sqlDashboard = "WITH dashboard AS (
@@ -83,7 +85,6 @@ ORDER BY p.id_pesanan ASC";
 $stmtPesanan = $pdo->query($sqlPesanan);
 $pesanan = $stmtPesanan->fetchAll(PDO::FETCH_ASSOC);
 
-// FUNGSI BANTU
 function kodePesanan($id) {
     return 'LD-' . str_pad($id, 3, '0', STR_PAD_LEFT);
 }
@@ -127,11 +128,10 @@ function warnaStatus($status) {
     if (cekStatus($status, 'selesai')) {
         return 'status-selesai';
     }
+    
     return 'status-default';
 }
 
-
-// MENGELOMPOKKAN PESANAN
 $menunggu = [];
 $diproses = [];
 $siap = [];
@@ -185,25 +185,24 @@ foreach ($pesanan as $p) {
     }
 }
 
-// DATA YANG DITAMPILKAN
 $daftarMenunggu = array_slice($menunggu, 0, 5);
 $daftarDiproses = array_slice($diproses, 0, 5);
 $daftarAntarJemput = array_slice($antarJemput, 0, 5);
 $pesananTerbaru = array_slice($pesanan, 0, 5);
+
 if (!$refresh) {
     include 'includes/header.php';
     include 'includes/sidebar.php';
 ?>
 
 <main class="main-content dashboard-admin">
-    <!-- WELCOME -->
     <section class="dashboard-welcome">
         <div>
             <span class="tanggal-dashboard">
                 <?= date('d F Y') ?> | 
             </span>
 
-             <span class="jam-dashboard" id="jam-dashboard">
+            <span class="jam-dashboard" id="jam-dashboard">
                 <?= date('H:i:s') ?> WIB
             </span>
 
@@ -232,14 +231,18 @@ if (!$refresh) {
 
             <form action="update-status.php" method="POST">
                 <label class="switch">
-                    <input type="checkbox" name="status" value="buka" <?= $isLaundryBuka ? 'checked' : '' ?> onchange="this.form.submit()">
+                    <input type="checkbox" name="status" value="buka" <?= $isLaundryBuka ? 'checked' : '' ?>>
                     <span class="slider-switch"></span>
                 </label>
             </form>
         </div>
     </section>
 
-    <?php } ob_start(); ?>
+    <?php 
+    } 
+    ob_start(); 
+    ?>
+
     <!-- STATISTIK -->
     <section class="dashboard-statistik" id="dashboard-statistik">
         <div class="statistik-card">
@@ -288,6 +291,7 @@ if (!$refresh) {
     if (!$refresh) echo $statistikHtml;
     ob_start();
     ?>
+
     <!-- AKSES CEPAT DAN KONFIRMASI -->
     <section class="dashboard-grid" id="dashboard-daftar">
 
@@ -320,6 +324,11 @@ if (!$refresh) {
                     <i data-lucide="file-chart-column"></i>
                     <span>Laporan Pesanan</span>
                 </a>
+
+                <a href="lihat-review.php" class="akses-item akses-item-review">
+                    <i data-lucide="message-square"></i>
+                    <span>Lihat Review Pelanggan</span>
+                </a>
             </div>
         </div>
 
@@ -330,10 +339,7 @@ if (!$refresh) {
                     <h3>Pesanan Perlu Dikerjakan</h3>
                     <p>Pesanan yang harus dikerjakan</p>
                 </div>
-
-                <a href="kelola-pesanan.php?status=Menunggu">
-                    Lihat Semua →
-                </a>
+                <a href="kelola-pesanan.php?status=Menunggu">Lihat Semua →</a>
             </div>
 
             <?php if (count($daftarMenunggu) > 0): ?>
@@ -348,7 +354,7 @@ if (!$refresh) {
 
                                 <span>
                                     <?= htmlspecialchars($p['jenis_pesanan']) ?>
-                                     ·
+                                    ·
                                     <?= !empty($p['tgl_masuk']) 
                                         ? date('d M Y', strtotime($p['tgl_masuk'])) 
                                         : '-' ?>
@@ -363,6 +369,7 @@ if (!$refresh) {
                         </div>
                     <?php endforeach; ?>
                 </div>
+
             <?php else: ?>
                 <div class="dashboard-kosong">
                     <i data-lucide="check-circle"></i>
@@ -396,11 +403,13 @@ if (!$refresh) {
                                 </strong>
                                 <span><?= htmlspecialchars($p['jenis_pesanan']) ?></span>
                             </div>
+                            
                             <span class="label-status-dashboard <?= warnaStatus($p['status']) ?>"><?= htmlspecialchars($p['status']) ?></span>
                             <a href="detail-pesanan.php?id_pesanan=<?= urlencode($p['id_pesanan']) ?>&from=dashboard.php" class="btn-lihat-dashboard">Detail</a>
                         </div>
                     <?php endforeach; ?>
                 </div>
+
             <?php else: ?>
                 <div class="dashboard-kosong">
                     <i data-lucide="inbox"></i>
@@ -432,7 +441,7 @@ if (!$refresh) {
 
                                 <span>
                                     <?= htmlspecialchars($p['jenis_pesanan']) ?>
-                                     ·
+                                    ·
                                     <?= htmlspecialchars($p['alamat_jemput']) ?>
                                 </span>
                             </div>
@@ -451,34 +460,28 @@ if (!$refresh) {
                     <p>Tidak ada permintaan antar jemput aktif.</p>
                 </div>
             <?php endif; ?>
+
         </div>
     </section>
 <?php
+
 $daftarHtml = ob_get_clean();
+
 if ($refresh) {
     header('Content-Type: application/json; charset=UTF-8');
     echo json_encode(['statistik' => $statistikHtml, 'daftar' => $daftarHtml,
         'pesanan_hari_ini' => (int) $statistik['pesanan_hari_ini']], JSON_THROW_ON_ERROR);
     exit;
 }
+
 echo $daftarHtml;
+
 ?>
+
 </main>
+
 <script defer src="<?= simala_asset('js/dashboard-live.js') ?>"></script>
-<script>
-    lucide.createIcons();
-    function updateJam() {
-        const sekarang = new Date();
-        const jam = sekarang.toLocaleTimeString('id-ID', {
-            timeZone: 'Asia/Jakarta',
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false
-        });
-        document.getElementById('jam-dashboard').textContent = jam + ' WIB';
-    }
-    updateJam();
-    setInterval(updateJam, 1000);
-</script>
+<script defer src="<?= simala_asset('js/dashboard.js') ?>"></script>
+
 </body>
 </html>

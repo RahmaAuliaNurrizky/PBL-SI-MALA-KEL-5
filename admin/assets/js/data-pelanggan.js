@@ -13,13 +13,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (cariPelanggan && cariPelanggan.value !== '') {
         cariPelanggan.focus();
+        
         const panjang = cariPelanggan.value.length;
         cariPelanggan.setSelectionRange(panjang, panjang);
     }
 
-    // ==================================
-    // MODAL TAMBAH PELANGGAN
-    // ==================================
+    // === modal tambah pelanggan ===
     const modalTambah = document.getElementById('modalPelanggan');
     const tombolBukaTambah = document.getElementById('bukaModalPelanggan');
     const tombolTutupTambah = document.getElementById('tutupModalPelanggan');
@@ -49,9 +48,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     }
 
-    // ==================================
-    // MODAL EDIT PELANGGAN
-    // ==================================
+    // === modal edit pelanggan ===
     const modalEdit = document.getElementById('modalEditPelanggan');
     const tombolTutupEdit = document.getElementById('tutupModalEdit');
     const formEdit = document.getElementById('formEditPelanggan');
@@ -65,7 +62,6 @@ document.addEventListener('DOMContentLoaded', function () {
     let barisDipilih = null;
 
     if (modalEdit && formEdit) {
-        // Membuka modal dan mengisi data pelanggan
         tombolEdit.forEach(function (tombol) {
             tombol.addEventListener('click', function () {
                 barisDipilih = tombol.closest('tr');
@@ -78,50 +74,43 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
 
-        // Menutup modal
         tombolTutupEdit.addEventListener('click', function () {
             modalEdit.classList.remove('aktif');
         });
 
-        // Menutup modal jika area luar diklik
         modalEdit.addEventListener('click', function (event) {
             if (event.target === modalEdit) {
                 modalEdit.classList.remove('aktif');
             }
         });
 
-        // Menyimpan perubahan
         formEdit.addEventListener('submit', function (event) {
             event.preventDefault();
+            
             const id = editId.value;
             const nama = editNama.value.trim();
             const noHp = editNoHp.value.trim();
             const email = editEmail.value.trim();
             const alamat = editAlamat.value.trim();
+            
             if (!nama || !noHp || !email) {
                 alert('Nama, nomor WhatsApp, dan email wajib diisi.');
                 return;
             }
 
-            const konfirmasi = confirm(
-                'Apakah perubahan data pelanggan sudah benar?\n\n' +
-                'ID: ' + id + '\n' +
-                'Nama: ' + nama
-            );
+            const konfirmasi = confirm('Apakah perubahan data pelanggan sudah benar?\n\n' + 'ID: ' + id + '\n' + 'Nama: ' + nama);
 
             if (!konfirmasi) {
                 return;
             }
 
             if (barisDipilih) {
-                // Memperbarui isi tabel
                 const kolom = barisDipilih.querySelectorAll('td');
                 kolom[1].textContent = nama;
                 kolom[2].textContent = noHp;
                 kolom[3].textContent = email;
                 kolom[4].textContent = alamat;
 
-                // Memperbarui data pada tombol Edit
                 const tombol = barisDipilih.querySelector('.btn-edit-pelanggan');
                 tombol.dataset.nama = nama;
                 tombol.dataset.nohp = noHp;

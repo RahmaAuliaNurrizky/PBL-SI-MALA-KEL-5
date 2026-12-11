@@ -1,4 +1,5 @@
 <?php
+
 require_once __DIR__ . '/../includes/koneksi.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -35,13 +36,11 @@ try {
         throw new Exception('Silakan pilih minimal satu layanan.');
     }
 
-    // TAMBAH PESANAN KE YANG SUDAH ADA
     $idPesananLama = $_POST['id_pesanan'] ?? '';
     
     if ($idPesananLama !== '') {
     $pdo->beginTransaction();
 
-    // Pastikan pesanan tersedia
     $stmt = $pdo->prepare(
         "SELECT id_pesanan
          FROM pesanan
@@ -54,14 +53,12 @@ try {
     }
     $totalTambahan = 0;
 
-    // Siapkan query layanan
     $stmtLayanan = $pdo->prepare(
         "SELECT harga_per_layanan
          FROM layanan
          WHERE id_layanan = ?"
     );
 
-    // Siapkan query tambah detail
     $stmtDetail = $pdo->prepare(
         "INSERT INTO detail_pesanan
          (id_pesanan, id_layanan, jumlah, subtotal)
@@ -70,7 +67,9 @@ try {
 
     foreach ($layananDipilih as $item) {
         $idLayanan = $item['id_layanan'] ?? 0;
+
         $jumlah = $item['jumlah'] ?? 0;
+
         if (!filter_var($idLayanan, FILTER_VALIDATE_INT) ||!is_numeric($jumlah) ||
             (float)$jumlah <= 0) {
             throw new Exception('Data layanan atau jumlah tidak valid.');
@@ -81,21 +80,19 @@ try {
         if (!$layanan) {
             throw new Exception('Layanan tidak ditemukan.');
         }
+
         $jumlah = (float)$jumlah;
         $harga = (float)$layanan['harga_per_layanan'];
+
         $subtotal = $jumlah * $harga;
         $totalTambahan += $subtotal;
+
         $stmtDetail->execute([$idPesananLama, $idLayanan, $jumlah, $subtotal]);
     }
 
-    // Perbarui total pesanan lama
     $stmtTotal = $pdo->prepare(
         "UPDATE pesanan
-         SET total_harga = (
-             SELECT COALESCE(SUM(subtotal), 0)
-             FROM detail_pesanan
-             WHERE id_pesanan = ?
-         )
+         SET total_harga = (SELECT COALESCE(SUM(subtotal), 0) FROM detail_pesanan WHERE id_pesanan = ?)
          WHERE id_pesanan = ?"
     );
 
@@ -105,11 +102,9 @@ try {
     ]);
     $pdo->commit();
 
-    // untuk refres mv laporan
         $pdo->exec("REFRESH MATERIALIZED VIEW mv_laporan_bulanan");
         $pdo->exec("REFRESH MATERIALIZED VIEW mv_laporan_tahunan");
 
-    // Kembali ke halaman edit pesanan yang sama
     header('Location: edit-pesanan.php?id_pesanan=' . urlencode($idPesananLama));
     exit;
 }
@@ -184,11 +179,9 @@ try {
     $tanggalEstimasi = date('Y-m-d', strtotime('+' . $estimasiHari . ' days'));
 
     $sql = "INSERT INTO pesanan
-            (id_user, jenis_pesanan, tgl_masuk, estimasi_selesai,
-             alamat_antar_jemput, status_pesanan, waktu_update_status, total_harga)
+            (id_user, jenis_pesanan, tgl_masuk, estimasi_selesai, alamat_antar_jemput, status_pesanan, waktu_update_status, total_harga)
             VALUES
-            (:id_user, :jenis_pesanan, CURRENT_TIMESTAMP, :estimasi_selesai,
-             :alamat, :status_pesanan, CURRENT_TIMESTAMP, :total_harga)
+            (:id_user, :jenis_pesanan, CURRENT_TIMESTAMP, :estimasi_selesai, :alamat, :status_pesanan, CURRENT_TIMESTAMP, :total_harga)
             RETURNING id_pesanan";
 
     $stmt = $pdo->prepare($sql);
@@ -222,14 +215,18 @@ try {
 
     if ($waktuBayar == 'sekarang') {
         $statusPembayaran = 'Lunas';
+        
         $jumlahBayar = $totalHarga;
+        
         $sql = "INSERT INTO pembayaran
-            (id_pesanan, metode_pembayaran, status_pembayaran, tgl_pembayaran, jml_bayar)
-            VALUES
-            (:id_pesanan, :metode_pembayaran, :status_pembayaran, CURRENT_TIMESTAMP, :jml_bayar)";
+                (id_pesanan, metode_pembayaran, status_pembayaran, tgl_pembayaran, jml_bayar)
+                VALUES
+                (:id_pesanan, :metode_pembayaran, :status_pembayaran, CURRENT_TIMESTAMP, :jml_bayar)";
     } else {
         $statusPembayaran = 'Belum Lunas';
+        
         $jumlahBayar = 0;
+        
         $sql = "INSERT INTO pembayaran
             (id_pesanan, metode_pembayaran, status_pembayaran, tgl_pembayaran, jml_bayar)
             VALUES
@@ -245,7 +242,6 @@ try {
     ]);
     $pdo->commit();
 
-    // untuk refres mv laporan
         $pdo->exec("REFRESH MATERIALIZED VIEW mv_laporan_bulanan");
         $pdo->exec("REFRESH MATERIALIZED VIEW mv_laporan_tahunan");
 
@@ -256,9 +252,6 @@ try {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    die('Gagal menyimpan pesanan: ' . htmlspecialchars(
-        $e->getMessage(),
-        ENT_QUOTES,
-        'UTF-8'
-    ));
+
+    die('Gagal menyimpan pesanan: ' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8'));
 }

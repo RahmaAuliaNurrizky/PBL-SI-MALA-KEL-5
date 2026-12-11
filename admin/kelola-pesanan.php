@@ -1,14 +1,12 @@
 <?php
+
 $page_title = "Kelola Pesanan";
 $active_page = "kelola-pesanan";
 
-// Menghubungkan ke database 
 require_once __DIR__ . '/../includes/koneksi.php';
 
-// Daftar status pesanan
 $statusList = ['Semua', 'Menunggu', 'Dijemput', 'Diproses', 'Selesai', 'Diantar', 'Diambil'];
 
-// Mengambil filter dari URL
 $filter = $_GET['status'] ?? 'Semua';
 $cari = trim($_GET['cari'] ?? '');
 $jenis = $_GET['jenis'] ?? '';
@@ -17,17 +15,19 @@ if (!in_array($filter, $statusList, true)) {
     $filter = 'Semua';
 }
 
-// Filter and paginate in PostgreSQL instead of transferring every order to PHP.
 $kondisi = [];
 $params = [];
+
 if ($filter !== 'Semua') {
     $kondisi[] = 'status_pesanan = :status';
     $params[':status'] = $filter;
 }
+
 if ($jenis !== '') {
     $kondisi[] = 'LOWER(TRIM(jenis_pesanan)) = LOWER(TRIM(:jenis))';
     $params[':jenis'] = $jenis;
 }
+
 if ($cari !== '') {
     $kondisi[] = "(STRPOS(LOWER('LD-' || CASE
         WHEN LENGTH(kode_pesanan::text) < 3 THEN LPAD(kode_pesanan::text, 3, '0')
@@ -37,41 +37,51 @@ if ($cari !== '') {
         OR STRPOS(LOWER(COALESCE(jenis_pesanan, '')), LOWER(:cari)) > 0)";
     $params[':cari'] = $cari;
 }
+
 $where = $kondisi ? implode(' AND ', $kondisi) : 'TRUE';
+
 $stmtJumlah = $pdo->prepare("SELECT status_pesanan, COUNT(*) AS jumlah,
     COUNT(*) FILTER (WHERE $where) AS cocok
     FROM v_kelola_pesanan WHERE kode_pesanan IS NOT NULL
     GROUP BY status_pesanan");
+
 $stmtJumlah->execute($params);
+
 $jumlah = array_fill_keys($statusList, 0);
+
 $totalData = 0;
+
 foreach ($stmtJumlah->fetchAll(PDO::FETCH_ASSOC) as $ringkasan) {
     $jumlah['Semua'] += (int) $ringkasan['jumlah'];
     $jumlah[$ringkasan['status_pesanan'] ?? ''] = (int) $ringkasan['jumlah'];
     $totalData += (int) $ringkasan['cocok'];
 }
+
 $batas = 10;
 $totalHalaman = (int) ceil($totalData / $batas);
 $halaman = max(1, min((int) ($_GET['halaman'] ?? 1), max(1, $totalHalaman)));
 $offset = ($halaman - 1) * $batas;
+
 $stmt = $pdo->prepare("SELECT * FROM v_kelola_pesanan
-    WHERE kode_pesanan IS NOT NULL AND ($where)
-    ORDER BY kode_pesanan DESC LIMIT :batas OFFSET :offset");
+        WHERE kode_pesanan IS NOT NULL AND ($where)
+        ORDER BY kode_pesanan DESC LIMIT :batas OFFSET :offset");
+
 foreach ($params as $namaParam => $nilai) {
     $stmt->bindValue($namaParam, $nilai, PDO::PARAM_STR);
 }
+
 $stmt->bindValue(':batas', $batas, PDO::PARAM_INT);
 $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 $stmt->execute();
+
 $hasil = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-// Memanggil header dan sidebar
 include 'includes/header.php';
 include 'includes/sidebar.php';
+
 ?>
 
 <main class="main-content">
-
     <!-- JUDUL HALAMAN -->
     <section class="judul-halaman">
         <div>
@@ -144,9 +154,11 @@ include 'includes/sidebar.php';
                         </tr>
                     <?php endforeach; ?>
                 <?php else: ?>
+
                     <tr>
                         <td colspan="6" class="data-kosong">Pesanan tidak ditemukan.</td>
                     </tr>
+
                 <?php endif; ?>
             </tbody>
             </table>
@@ -170,8 +182,10 @@ include 'includes/sidebar.php';
             <?php endif; ?>
         </section>
     </main>
+
     <script>
         lucide.createIcons();
     </script>
+    
 </body>
 </html>

@@ -1,4 +1,5 @@
 <?php
+
 use Dompdf\Dompdf;
 use Dompdf\Options;
 
@@ -7,10 +8,9 @@ $active_page = "laporan-pesanan";
 
 require_once __DIR__ . '/../includes/koneksi.php';
 require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/includes/laporan-export.php';
 
-// ==========================================
-// 1. FILTER LAPORAN
-// ==========================================
+// === filter laporan ===
 $tanggalHariIni = date('Y-m-d');
 $tanggalMulai = $_GET['mulai'] ?? date('Y-m-01');
 $tanggalSampai = $_GET['sampai'] ?? $tanggalHariIni;
@@ -36,7 +36,6 @@ $jenisList = [
     'Antar-Jemput'
 ];
 
-// Validasi filter
 if (!in_array($jenisPesanan, $jenisList, true)) {
     $jenisPesanan = 'Semua';
 }
@@ -45,7 +44,6 @@ if (!in_array($status, $statusList, true)) {
     $status = 'Semua';
 }
 
-// Validasi tanggal
 $formatTanggal = function ($tanggal) {
     $date = DateTime::createFromFormat('!Y-m-d', $tanggal);
     return $date && $date->format('Y-m-d') === $tanggal;
@@ -63,17 +61,10 @@ if ($tanggalMulai > $tanggalSampai) {
     [$tanggalMulai, $tanggalSampai] = [$tanggalSampai, $tanggalMulai];
 }
 
-// ==========================================
-// 2. MEMBUAT KONDISI FILTER SQL
-// ==========================================
-$where = [
-    "tanggal_waktu::date BETWEEN :mulai AND :sampai"
-];
+// === membuat kondisi filter sql ===
+$where = ["tanggal_waktu::date BETWEEN :mulai AND :sampai"];
 
-$params = [
-    ':mulai' => $tanggalMulai,
-    ':sampai' => $tanggalSampai
-];
+$params = [':mulai' => $tanggalMulai, ':sampai' => $tanggalSampai];
 
 if ($jenisPesanan !== 'Semua') {
     $where[] = "jenis_pesanan = :jenis";
@@ -89,11 +80,10 @@ if ($cari !== '') {
     $where[] = "(CAST(id_pesanan AS TEXT) ILIKE :cari OR nama_user ILIKE :cari)";
     $params[':cari'] = "%$cari%";
 }
+
 $whereSQL = implode(' AND ', $where);
 
-// ==========================================
-// 3. QUERY DATA PESANAN
-// ==========================================
+// === query data pesanan ===
 $sqlDasar = "FROM v_laporan_pesanan 
             WHERE $whereSQL";
 
@@ -109,146 +99,59 @@ $sqlData = "SELECT id_pesanan,
     $sqlDasar
     ORDER BY tanggal_waktu DESC, id_pesanan DESC";
 
-// ==========================================
-// 4. EXPORT LAPORAN CSV
-// ==========================================
-if (isset($_GET['export']) && $_GET['export'] === 'csv') {
-    $stmtExport = $pdo->prepare($sqlData);
-    $stmtExport->execute($params);
-    $dataExport = $stmtExport->fetchAll(PDO::FETCH_ASSOC);
-    header('Content-Type: text/csv; charset=UTF-8');
-    header('Content-Disposition: attachment; filename="laporan-pesanan-' . date('Y-m-d') . '.csv"');
+$pesanEkspor = [
+    'kosong' => 'Tidak ada data yang dapat diekspor untuk filter ini. Silakan pilih periode atau filter lain.',
+    'gagal' => 'Laporan tidak dapat diekspor. Silakan coba lagi. Jika masih gagal, hubungi pengelola.',
+];
 
-    // BOM agar karakter terbaca baik di Excel
-    echo "\xEF\xBB\xBF";
-    $output = fopen('php://output', 'w');
-    fputcsv($output, [
-        'ID Pesanan',
-        'Tanggal Masuk',
-        'Nama Pelanggan',
-        'Jenis Pesanan',
-        'Jenis Layanan',
-        'Total Harga',
-        'Status Pesanan',
-        'Status Pembayaran'
-    ], ';', '"', '');
+$kodeEkspor = is_string($_GET['export_error'] ?? null) ? $_GET['export_error'] : '';
+$notifikasiEkspor = $pesanEkspor[$kodeEkspor] ?? '';
+$formatEkspor = $_GET['export'] ?? '';
 
-    foreach ($dataExport as $row) {
-        fputcsv($output, [
-            $row['id_pesanan'],
-            $row['tanggal_waktu'],
-            $row['nama_user'],
-            $row['jenis_pesanan'],
-            $row['layanan'],
-            'Rp' . number_format((float)$row['total_harga'], 0, ',', '.'),
-            $row['status_pesanan'],
-            $row['status_pembayaran']
-        ], ';', '"', '');
+if (in_array($formatEkspor, ['csv', 'pdf'], true)) {
+    $levelBuffer = ob_get_level();
+    ob_start();
+
+    set_error_handler(static function ($severity, $message, $file, $line) {
+        if (!(error_reporting() & $severity)) return false;
+        throw new ErrorException($message, 0, $severity, $file, $line);
+    });
+
+    $gagalEkspor = null;
+
+    try {
+        $stmtExport = $pdo->prepare($sqlData);
+        $stmtExport->execute($params);
+        $unduhan = buatEksporLaporan($stmtExport->fetchAll(PDO::FETCH_ASSOC), $formatEkspor);
+    } catch (DomainException $e) {
+        $gagalEkspor = 'kosong';
+    } catch (Throwable $e) {
+        error_log('Gagal ekspor laporan: ' . $e->getMessage());
+        $gagalEkspor = 'gagal';
+    } finally {
+        restore_error_handler();
+
+        while (ob_get_level() > $levelBuffer) ob_end_clean();
     }
-    fclose($output);
+
+    if ($gagalEkspor !== null) {
+        $query = $_GET;
+        unset($query['export']);
+        $query['tampilkan'] = '1';
+        $query['export_error'] = $gagalEkspor;
+
+        header('Location: laporan-pesanan.php?' . http_build_query($query));
+        exit;
+    }
+
+    header('Content-Type: ' . $unduhan['type']);
+    header('Content-Disposition: attachment; filename="' . $unduhan['filename'] . '"');
+    header('Cache-Control: private, no-store');
+    echo $unduhan['content'];
     exit;
 }
 
-// ==========================================
-// export pdf
-// ==========================================
-if (isset($_GET['export']) && $_GET['export'] === 'pdf'){
-    $options = new \Dompdf\Options();
-    $options->set('isRemoteEnabled', true);
-    $dompdf = new \Dompdf\Dompdf($options);
-
-    // Ambil data transaksi sesuai filter
-    $stmtExport = $pdo->prepare($sqlData);
-    $stmtExport->execute($params);
-    $dataExport = $stmtExport->fetchAll(PDO::FETCH_ASSOC);
-
-    // HTML laporan PDF
-    $html = '
-    <html>
-    <head>
-        <style>
-            body {
-                font-family: Arial, sans-serif;
-                font-size: 11px;
-            }
-
-            h2 {
-                text-align: center;
-                margin-bottom: 20px;
-            }
-
-            table {
-                width: 100%;
-                border-collapse: collapse;
-            }
-
-            th, td {
-                border: 1px solid #999;
-                padding: 7px;
-                text-align: left;
-            }
-
-            th {
-                background-color: #5687B5;
-                color: white;
-            }
-        </style>
-    </head>
-    <body>
-        <h2>LAPORAN PESANAN SI-MALA</h2>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>ID Pesanan</th>
-                    <th>Tanggal</th>
-                    <th>Nama Pelanggan</th>
-                    <th>Jenis Pesanan</th>
-                    <th>Layanan</th>
-                    <th>Total Harga</th>
-                    <th>Status Pesanan</th>
-                    <th>Status Pembayaran</th>
-                </tr>
-            </thead>
-            <tbody>';
-
-    // Data pesanan dimasukkan di sini
-    foreach ($dataExport as $row) {
-        $html .= '
-            <tr>
-                <td>' . htmlspecialchars($row['id_pesanan']) . '</td>
-                <td>' . htmlspecialchars($row['tanggal_waktu']) . '</td>
-                <td>' . htmlspecialchars($row['nama_user']) . '</td>
-                <td>' . htmlspecialchars($row['jenis_pesanan']) . '</td>
-                <td>' . htmlspecialchars($row['layanan']) . '</td>
-                <td>Rp ' . number_format($row['total_harga'], 0, ',', '.') . '</td>
-                <td>' . htmlspecialchars($row['status_pesanan']) . '</td>
-                <td>' . htmlspecialchars($row['status_pembayaran']) . '</td>
-            </tr>';
-    }
-
-    $html .= '
-            </tbody>
-        </table>
-    </body>
-    </html>';
-
-    $dompdf->loadHtml($html);
-    $dompdf->setPaper('A4', 'landscape');
-    $dompdf->render();
-
-    // Bersihkan output buffer sebelum mengirim PDF
-    while (ob_get_level() > 0) {
-        ob_end_clean();
-    }
-
-    $dompdf->stream('laporan-pesanan-' . date('Y-m-d') . '.pdf', ['Attachment' => true]);
-    exit;
-}
-
-// ==========================================
-// 5. MENGAMBIL RINGKASAN STATISTIK
-// ==========================================
+// === mengambil ringkasan statistik ===
 $tglMulai = new DateTime($tanggalMulai);
 $tglSampai = new DateTime($tanggalSampai);
 
@@ -290,30 +193,22 @@ if ($sumberRingkasan === 'view') {
 
     $paramsRingkasan = $params;
 } else {
-    // menentukan MV yg digugnakan
     $namaMV = ($sumberRingkasan === 'tahunan') ? 'mv_laporan_tahunan' : 'mv_laporan_bulanan';
 
-    // filter tanggal
-    $whereMV = [
-        "tanggal BETWEEN :mulai AND :sampai"
-    ];
+    $whereMV = ["tanggal BETWEEN :mulai AND :sampai"];
 
-    $paramsRingkasan = [
-        ':mulai' => $tanggalMulai,
-        ':sampai' => $tanggalSampai
-    ];
+    $paramsRingkasan = [':mulai' => $tanggalMulai, ':sampai' => $tanggalSampai];
 
-    // Filter jenis pesanan
     if ($jenisPesanan !== 'Semua') {
         $whereMV[] = "jenis_pesanan = :jenis";
         $paramsRingkasan[':jenis'] = $jenisPesanan;
     }
 
-    // Filter status pesanan
     if ($status !== 'Semua') {
         $whereMV[] = "status_pesanan = :status";
         $paramsRingkasan[':status'] = $status;
     }
+
     $whereMVSQL = implode(' AND ', $whereMV);
 
     $sqlRingkasan = "
@@ -344,9 +239,7 @@ $stmtRingkasan = $pdo->prepare($sqlRingkasan);
 $stmtRingkasan->execute($paramsRingkasan);
 $ringkasan = $stmtRingkasan->fetch(PDO::FETCH_ASSOC);
 
-// ==========================================
-// 6. PAGINATION
-// ==========================================
+// === pagination ===
 $perHalaman = 5;
 $sqlCount = "SELECT COUNT(*) $sqlDasar";
 
@@ -358,9 +251,7 @@ $halaman = max(1, (int) ($_GET['halaman'] ?? 1));
 $halaman = min($halaman, $totalHalaman);
 $offset = ($halaman - 1) * $perHalaman;
 
-// ==========================================
-// 7. MENGAMBIL DATA SESUAI HALAMAN
-// ==========================================
+// === mengambil data sesuai halaman ===
 $stmtData = $pdo->prepare($sqlData . " LIMIT :limit OFFSET :offset");
 foreach ($params as $key => $value) {
     $stmtData->bindValue($key, $value);
@@ -371,11 +262,8 @@ $stmtData->bindValue(':offset', $offset, PDO::PARAM_INT);
 $stmtData->execute();
 $pesanan = $stmtData->fetchAll(PDO::FETCH_ASSOC);
 
-// ==========================================
-// 8. FORMAT TANGGAL INDONESIA
-// ==========================================
-function tanggalIndonesia($tanggal, $denganJam = false)
-{
+// === format tanggal ===
+function tanggalIndonesia($tanggal, $denganJam = false) {
     if (empty($tanggal)) {
         return '-';
     }
@@ -396,29 +284,31 @@ function tanggalIndonesia($tanggal, $denganJam = false)
     ];
 
     $waktu = strtotime($tanggal);
+    
     $hasil = date('d', $waktu) . ' ' .
         $bulan[(int) date('n', $waktu)] . ' ' .
         date('Y', $waktu);
-    if ($denganJam) {
+    
+        if ($denganJam) {
         $hasil .= ', ' . date('H.i', $waktu);
     }
+    
     return $hasil;
 }
 
 include 'includes/header.php';
 include 'includes/sidebar.php';
 
-// ==========================================
-// 9. URL PAGINATION
-// ==========================================
+// === url pagination ===
 function urlHalaman($nomor) {
     $query = $_GET;
+    unset($query['export_error'], $query['export']);
     $query['halaman'] = $nomor;
     return '?' . http_build_query($query);
 }
 
-// cek tombol Tampilkan Laporan sudah ditekan
 $laporanDitampilkan = isset($_GET['tampilkan']);
+
 ?>
 
 <main class="main-content halaman-laporan">
@@ -429,9 +319,11 @@ $laporanDitampilkan = isset($_GET['tampilkan']);
         </div>
     </section>
 
-    <!-- =====================================
-         FILTER LAPORAN
-    ====================================== -->
+    <?php if ($notifikasiEkspor !== ''): ?>
+        <div class="notifikasi-revisi" role="alert"><?= htmlspecialchars($notifikasiEkspor, ENT_QUOTES, 'UTF-8') ?></div>
+    <?php endif; ?>
+
+    <!-- === filter laporan === -->
     <section class="filter-laporan">
         <div class="judul-filter">
             <i data-lucide="filter"></i>
@@ -482,9 +374,7 @@ $laporanDitampilkan = isset($_GET['tampilkan']);
         </form>
     </section>
 
-    <!-- =====================================
-         KARTU RINGKASAN
-    ====================================== -->
+    <!-- === kartu ringkasan === -->
     <?php if ($laporanDitampilkan): ?>
     <div class="periode-ringkasan">
         <i data-lucide="calendar-days"></i>
@@ -554,9 +444,7 @@ $laporanDitampilkan = isset($_GET['tampilkan']);
         </a>
     </div>
 
-    <!-- =====================================
-         RIWAYAT TRANSAKSI
-    ====================================== -->
+    <!-- === riwayat transaksi === -->
     <section class="riwayat-transaksi">
         <div class="judul-riwayat">
             <div class="judul-riwayat-text">
@@ -600,9 +488,9 @@ $laporanDitampilkan = isset($_GET['tampilkan']);
                         ?>
                         <?php foreach ($pesanan as $p): ?>
                             <?php
-                            $tanggalGrup = date('Y-m-d', strtotime($p['tanggal_waktu']));
-                            $statusClass = strtolower(preg_replace('/[^a-z0-9]+/i', '-', $p['status_pesanan']));
-                            $bayarClass = strtolower(preg_replace('/[^a-z0-9]+/i', '-', $p['status_pembayaran']));
+                            $tanggalGrup = date('Y-m-d', strtotime((string) ($p['tanggal_waktu'] ?? '')));
+                            $statusClass = strtolower(preg_replace('/[^a-z0-9]+/i', '-', (string) ($p['status_pesanan'] ?? '')));
+                            $bayarClass = strtolower(preg_replace('/[^a-z0-9]+/i', '-', (string) ($p['status_pembayaran'] ?? '')));
                             ?>
 
                             <!-- PEMISAH TANGGAL -->
@@ -627,18 +515,18 @@ $laporanDitampilkan = isset($_GET['tampilkan']);
                             <!-- DATA PESANAN -->
                             <tr>
                                 <?= tanggalIndonesia($p['tanggal_waktu'], true) ?>
-                                <td class="kode-laporan">#LD-<?= htmlspecialchars($p['id_pesanan']) ?></td>
-                                <td><?= htmlspecialchars($p['nama_user']) ?></td>
-                                <td><?= htmlspecialchars($p['jenis_pesanan']) ?></td>
+                                <td class="kode-laporan">#LD-<?= htmlspecialchars((string) ($p['id_pesanan'] ?? '-')) ?></td>
+                                <td><?= htmlspecialchars((string) ($p['nama_user'] ?? '-')) ?></td>
+                                <td><?= htmlspecialchars((string) ($p['jenis_pesanan'] ?? '-')) ?></td>
                                 <td class="kolom-layanan">
-                                    <span title="<?= htmlspecialchars($p['layanan']) ?>"><?= htmlspecialchars($p['layanan']) ?></span>
+                                    <span title="<?= htmlspecialchars((string) ($p['layanan'] ?? '-')) ?>"><?= htmlspecialchars((string) ($p['layanan'] ?? '-')) ?></span>
                                 </td>
-                                <td class="harga-laporan">Rp<?= number_format($p['total_harga'], 0, ',', '.') ?></td>
+                                <td class="harga-laporan">Rp<?= number_format((float) ($p['total_harga'] ?? 0), 0, ',', '.') ?></td>
                                 <td>
-                                    <span class="badge-laporan status-<?= htmlspecialchars($statusClass) ?>"><?= htmlspecialchars($p['status_pesanan']) ?></span>
+                                    <span class="badge-laporan status-<?= htmlspecialchars($statusClass) ?>"><?= htmlspecialchars((string) ($p['status_pesanan'] ?? '-')) ?></span>
                                 </td>
                                 <td>
-                                    <span class="badge-laporan bayar-<?= htmlspecialchars($bayarClass) ?>"><?= htmlspecialchars($p['status_pembayaran']) ?></span>
+                                    <span class="badge-laporan bayar-<?= htmlspecialchars($bayarClass) ?>"><?= htmlspecialchars((string) ($p['status_pembayaran'] ?? '-')) ?></span>
                                 </td>
                                 <td>
                                     <a href="detail-pesanan.php?id_pesanan=<?= urlencode($p['id_pesanan']) ?>&from=laporan-pesanan.php" class="btn-detail-laporan">Detail > </a>
@@ -657,19 +545,9 @@ $laporanDitampilkan = isset($_GET['tampilkan']);
             </table>
         </div>
 
-        <!-- =====================================
-             PAGINATION
-        ====================================== -->
+        <!-- === pagination === -->
         <div class="pagination-laporan">
-            <p>
-                Menampilkan
-                <?= $totalData > 0 ? $offset + 1 : 0 ?>
-                -
-                <?= min($offset + $perHalaman, $totalData) ?>
-                dari
-                <?= $totalData ?>
-                data
-            </p>
+            <p>Menampilkan <?= $totalData > 0 ? $offset + 1 : 0 ?> - <?= min($offset + $perHalaman, $totalData) ?> dari <?= $totalData ?> data </p>
 
             <div class="pagination-tombol">
                 <?php if ($halaman > 1): ?>
@@ -677,16 +555,19 @@ $laporanDitampilkan = isset($_GET['tampilkan']);
                         <i data-lucide="chevron-left"></i>
                     </a>
                 <?php endif; ?>
+
                 <?php
                 $awal = max(1, $halaman - 2);
                 $akhir = min($totalHalaman, $halaman + 2);
                 ?>
+
                 <?php if ($awal > 1): ?>
                     <a href="<?= htmlspecialchars(urlHalaman(1)) ?>" class="btn-page">1</a>
                     <?php if ($awal > 2): ?>
                         <span>...</span>
                     <?php endif; ?>
                 <?php endif; ?>
+
                 <?php for ($i = $awal; $i <= $akhir; $i++): ?>
                     <a href="<?= htmlspecialchars(urlHalaman($i)) ?>" class="btn-page <?= $halaman === $i ? 'active' : '' ?>"><?= $i ?></a>
                 <?php endfor; ?>
@@ -695,18 +576,25 @@ $laporanDitampilkan = isset($_GET['tampilkan']);
                     <?php if ($akhir < $totalHalaman - 1): ?>
                         <span>...</span>
                     <?php endif; ?>
+
                     <a href="<?= htmlspecialchars(urlHalaman($totalHalaman)) ?>" class="btn-page"><?= $totalHalaman ?></a>
                 <?php endif; ?>
+
                 <?php if ($halaman < $totalHalaman): ?>
-                    <a href="<?= htmlspecialchars(urlHalaman($halaman + 1)) ?>" class="btn-page"><i data-lucide="chevron-right"></i></a>
+                    <a href="<?= htmlspecialchars(urlHalaman($halaman + 1)) ?>" class="btn-page">
+                        <i data-lucide="chevron-right"></i>
+                    </a>
                 <?php endif; ?>
             </div>
         </div>
     </section>
+
     <?php endif ?>
 </main>
+
 <script>
     lucide.createIcons();
 </script>
+
 </body>
 </html>

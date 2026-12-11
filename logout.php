@@ -1,14 +1,11 @@
 <?php
 
-// Memulai session jika belum aktif
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Menghapus seluruh data session
 $_SESSION = [];
 
-// Menghapus cookie session
 if (ini_get('session.use_cookies')) {
     $params = session_get_cookie_params();
 
@@ -22,9 +19,7 @@ if (ini_get('session.use_cookies')) {
     ]);
 }
 
-// Menghancurkan session
 session_destroy();
 
-// Kembali ke halaman login
 header('Location: login.php');
 exit;

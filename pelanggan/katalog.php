@@ -1,4 +1,5 @@
 <?php
+
 require_once __DIR__ . '/cek-ganti-password.php';
 require_once '../includes/koneksi.php';
 
@@ -24,6 +25,7 @@ $query = "SELECT
 
 $stmt = $pdo->query($query);
 $layanan = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
 ?>
 
 <main class="main-content page-content pickup-page">
@@ -51,13 +53,12 @@ $layanan = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <a href="antar_jemput.php?layanan=<?= $item['id_layanan'] ?>" class="service-button">Pesan Layanan</a>
             </article>
         <?php endforeach; ?>
+
     </section>
 </main>
 
 <script src="assets/js/pelanggan.js"></script>
+<script>lucide.createIcons();</script>
 
-<script>
-    lucide.createIcons();
-</script>
 </body>
 </html>
