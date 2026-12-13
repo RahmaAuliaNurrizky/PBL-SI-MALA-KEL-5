@@ -2,7 +2,6 @@ function initAutocompleteAlamat() {
     const inputAlamat = document.getElementById("alamat");
     const hasilAlamat = document.getElementById("hasil_alamat");
 
-    // Pastikan elemen tersedia
     if (!inputAlamat || !hasilAlamat) {
         return;
     }
@@ -10,19 +9,16 @@ function initAutocompleteAlamat() {
     let timeoutPencarian;
     let controllerPencarian;
 
-    // Titik referensi sekitar Kota Malang
     const lokasiMalang = {
         lat: -7.9666,
         lon: 112.6326
     };
 
-    // Menampilkan pesan pada dropdown
     function tampilkanPesan(pesan) {
         hasilAlamat.innerHTML = ` <div class="pesan-alamat">${pesan}</div> `;
         hasilAlamat.style.display = "block";
     }
 
-    // Menggabungkan informasi alamat dari Photon
     function formatAlamat(properties) {
         const bagianAlamat = [
             properties.name,
@@ -35,7 +31,6 @@ function initAutocompleteAlamat() {
             properties.state
         ];
 
-        // Menghilangkan nilai kosong dan duplikat
         const hasil = [];
 
         bagianAlamat.forEach(function (bagian) {
@@ -47,12 +42,10 @@ function initAutocompleteAlamat() {
         return hasil.join(", ");
     }
 
-    // Mengambil nama utama lokasi
     function ambilNama(properties) {
         return properties.name || properties.street || properties.suburb || properties.city || "Lokasi";
     }
 
-    // Menampilkan daftar hasil pencarian
     function tampilkanHasil(data) {
         hasilAlamat.innerHTML = "";
         
@@ -93,7 +86,6 @@ function initAutocompleteAlamat() {
             item.appendChild(ikon);
             item.appendChild(informasi);
 
-            // Ketika alamat dipilih
             item.addEventListener("click", function () {
                 inputAlamat.value = alamatLengkap;
                 hasilAlamat.innerHTML = "";
@@ -111,10 +103,7 @@ function initAutocompleteAlamat() {
         hasilAlamat.style.display = "block";
     }
 
-    // Mencari alamat melalui Photon API
     async function cariAlamat(keyword) {
-
-        // Batalkan pencarian sebelumnya
         if (controllerPencarian) {
             controllerPencarian.abort();
         }
@@ -157,7 +146,6 @@ function initAutocompleteAlamat() {
         }
     }
 
-    // Ketika pengguna mengetik alamat
     inputAlamat.addEventListener("input", function () {
         const keyword = inputAlamat.value.trim();
         
@@ -178,14 +166,12 @@ function initAutocompleteAlamat() {
         }, 450);
     });
 
-    // Menutup dropdown ketika klik di luar area autocomplete
     document.addEventListener("click", function (event) {
         if (!event.target.closest(".autocomplete-wrapper")) {
             hasilAlamat.style.display = "none";
         }
     });
 
-    // Menampilkan kembali dropdown saat input diklik jika ada hasil
     inputAlamat.addEventListener("focus", function () {
         if (hasilAlamat.children.length > 0) {
             hasilAlamat.style.display = "block";
