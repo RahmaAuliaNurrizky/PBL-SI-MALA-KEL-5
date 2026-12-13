@@ -493,9 +493,9 @@ a {
 }
 
 .status-diantar {
-    background: #a8cff5;
-    border: 1px solid #2d3e6e;
-    color: #1d4ed8;
+    background: #e9d5ff;
+    border: 1px solid #9333ea;
+    color: #6b21a8;
 }
 
 .status-selesai {
@@ -505,9 +505,9 @@ a {
 }
 
 .status-diambil {
-    background: #a8cff5;
-    border: 1px solid #2d3e6e;
-    color: #1d4ed8;
+    background: #e9d5ff;
+    border: 1px solid #9333ea;
+    color: #6b21a8;
 }
 
 /* ==== tombol detail ==== */
@@ -1364,7 +1364,7 @@ a {
 
 .detail-grid {
     display: grid;
-    grid-template-columns: 1.25fr 0.75fr;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     gap: 14px;
     align-items: stretch;
 }
@@ -1850,9 +1850,80 @@ a {
 }
 
 .kartu-info-pesanan {
-    margin-bottom: 17px;
     height: fit-content;
-    align-self: start;
+    align-self: stretch;
+}
+
+.kolom-kanan-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    height: 100%;
+}
+
+.kolom-kanan-detail > .kartu-detail {
+    margin: 0;
+}
+
+.kartu-review-pesanan {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.review-pesanan-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 15px;
+    color: #526475;
+    font-size: 13px;
+}
+
+.review-pesanan-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.review-pesanan-badge.review-sesuai {
+    background: #d1fadf;
+    color: #027a48;
+}
+
+.review-pesanan-badge.review-tidak-sesuai {
+    background: #ffe1e1;
+    color: #b42318;
+}
+
+.review-pesanan-catatan span {
+    display: block;
+    margin-bottom: 8px;
+    color: #526475;
+    font-size: 13px;
+}
+
+.review-pesanan-catatan p {
+    margin: 0;
+    padding: 13px;
+    border: 1px solid #d7e3eb;
+    border-radius: 8px;
+    background: #f8fafb;
+    color: #243746;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.review-pesanan-kosong {
+    margin: 0;
+    color: #526475;
+    font-size: 13px;
 }
 
 /* === kelola pembayaran === */
@@ -3516,14 +3587,28 @@ button.btn-edit-pelanggan:hover {
 }
 
 .tabel-riwayat .baris-tanggal td {
-    background: #F0F7FC;
-    color: #174B70;
-    font-size: 13px;
-    font-weight: 800;
-    padding: 12px 15px;
-    border-left: 1px solid #D5E6F3;
-    border-right: 1px solid #D5E6F3;
+    background: #eef4f9;
+    text-align: center;
+    padding: 12px;
+    font-weight: 700;
+    color: #0b4a6f;
+    border-top: 1px solid #dbe6ee;
+    border-bottom: 1px solid #dbe6ee;
+}
 
+.label-tanggal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    line-height: 1.4;
+}
+
+.label-tanggal svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    color: #4289BD;
 }
 
 .baris-tanggal i {
@@ -3615,9 +3700,9 @@ button.btn-edit-pelanggan:hover {
 
 
 .status-diantar {
-    background: #a8cff5;
-    border: 1px solid #2d3e6e;
-    color: #1d4ed8;
+    background: #e9d5ff;
+    border: 1px solid #9333ea;
+    color: #6b21a8;
 }
 
 .status-selesai {
@@ -3627,9 +3712,9 @@ button.btn-edit-pelanggan:hover {
 }
 
 .status-diambil {
-    background: #a8cff5;
-    border: 1px solid #2d3e6e;
-    color: #1d4ed8;
+    background: #e9d5ff;
+    border: 1px solid #9333ea;
+    color: #6b21a8;
 }
 
 /* === status pembayaran === */
@@ -3994,7 +4079,7 @@ button.btn-edit-pelanggan:hover {
 /* === tablet === */
 @media (max-width: 992px) {
     .detail-grid {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     }
 }
 
@@ -4811,6 +4896,7 @@ button.btn-edit-pelanggan:hover {
 .halaman-review .review-table th:last-child {
     border-top-right-radius: 8px;
     border-bottom-right-radius: 8px;
+    text-align: center;
 }
 
 .halaman-review .review-table td {
@@ -4821,6 +4907,18 @@ button.btn-edit-pelanggan:hover {
     vertical-align: middle;
     background: transparent;
     border-bottom: 1px solid #edf1f4;
+}
+
+.halaman-review .review-table .kolom-detail-pesanan {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.halaman-review .review-table .kolom-detail-pesanan .btn-detail {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
 }
 
 .halaman-review .review-table tbody tr:nth-child(even) {
@@ -4865,7 +4963,7 @@ button.btn-edit-pelanggan:hover {
     display: inline;
     padding: 0;
     background: none;
-    color: #1f86c1;
+    color: inherit;
     font-size: 14px;
     font-weight: 600;
 }

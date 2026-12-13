@@ -17,7 +17,8 @@ $halamanKembali = $_GET['from'] ?? 'kelola-pesanan.php';
 $halamanYangDiizinkan = [
     'dashboard.php',
     'kelola-pesanan.php',
-    'laporan-pesanan.php'
+    'laporan-pesanan.php',
+    'lihat-review.php'
 ];
 
 if (!in_array($halamanKembali, $halamanYangDiizinkan)) {
@@ -374,38 +375,67 @@ include 'includes/sidebar.php';
             <?php endif; ?>
         </section>
 
-        <!-- Informasi berdasarkan jenis pesanan -->
-        <section class="kartu-detail kartu-info-pesanan">
-            <?php if ($pesanan['jenis_pesanan'] === 'Antar-Jemput') : ?>
-                <h3>Informasi Pengantaran</h3>
-                <div class="baris-info">
-                    <span>Alamat</span>
-                    <strong><?= htmlspecialchars($pesanan['alamat_antar_jemput']) ?></strong>
-                </div>
+        <div class="kolom-kanan-detail">
+            <!-- Informasi berdasarkan jenis pesanan -->
+            <section class="kartu-detail kartu-info-pesanan">
+                <?php if ($pesanan['jenis_pesanan'] === 'Antar-Jemput') : ?>
+                    <h3>Informasi Pengantaran</h3>
+                    <div class="baris-info">
+                        <span>Alamat</span>
+                        <strong><?= htmlspecialchars($pesanan['alamat_antar_jemput']) ?></strong>
+                    </div>
 
-                <div class="baris-info">
-                    <span>Jadwal Jemput</span>
-                    <strong><?= !empty($pesanan['tgl_penjemputan']) ? date('Y-m-d H.i', strtotime($pesanan['tgl_penjemputan'])) : '-' ?></strong>
-                </div>
+                    <div class="baris-info">
+                        <span>Jadwal Jemput</span>
+                        <strong><?= !empty($pesanan['tgl_penjemputan']) ? date('Y-m-d H.i', strtotime($pesanan['tgl_penjemputan'])) : '-' ?></strong>
+                    </div>
 
-                <div class="baris-info">
-                    <span>Estimasi Antar</span>
-                    <strong><?= htmlspecialchars($pesanan['estimasi_selesai'] ?? '-') ?></strong>
-                </div>
-            <?php else : ?>
+                    <div class="baris-info">
+                        <span>Estimasi Antar</span>
+                        <strong><?= htmlspecialchars($pesanan['estimasi_selesai'] ?? '-') ?></strong>
+                    </div>
+                <?php else : ?>
 
-                <h3>Informasi Pesanan</h3>
-                <div class="baris-info">
-                    <span>Tanggal Masuk</span>
-                    <strong><?= !empty($pesanan['tgl_masuk']) ? date('Y-m-d H.i', strtotime($pesanan['tgl_masuk'])) : '-'  ?></strong>
-                </div>
+                    <h3>Informasi Pesanan</h3>
+                    <div class="baris-info">
+                        <span>Tanggal Masuk</span>
+                        <strong><?= !empty($pesanan['tgl_masuk']) ? date('Y-m-d H.i', strtotime($pesanan['tgl_masuk'])) : '-'  ?></strong>
+                    </div>
 
-                <div class="baris-info">
-                    <span>Estimasi Selesai</span>
-                    <strong><?= htmlspecialchars($pesanan['estimasi_selesai']??'-') ?></strong>
-                </div>
-            <?php endif; ?>
-        </section>
+                    <div class="baris-info">
+                        <span>Estimasi Selesai</span>
+                        <strong><?= htmlspecialchars($pesanan['estimasi_selesai']??'-') ?></strong>
+                    </div>
+                <?php endif; ?>
+            </section>
+
+            <!-- Review pelanggan -->
+            <section class="kartu-detail kartu-review-pesanan">
+                <h3>Review Pelanggan</h3>
+
+                <?php if (trim((string) ($pesanan['review'] ?? '')) !== ''): ?>
+                    <div class="review-pesanan">
+                        <div class="review-pesanan-header">
+                            <span>Penilaian</span>
+                            <span class="review-pesanan-badge <?= $pesanan['review'] === 'Sesuai' ? 'review-sesuai' : 'review-tidak-sesuai' ?>">
+                                <?= htmlspecialchars($pesanan['review'], ENT_QUOTES, 'UTF-8') ?>
+                            </span>
+                        </div>
+
+                        <div class="review-pesanan-catatan">
+                            <span>Catatan Review</span>
+                            <p>
+                                <?= trim((string) ($pesanan['catatan_review'] ?? '')) !== ''
+                                    ? nl2br(htmlspecialchars((string) $pesanan['catatan_review'], ENT_QUOTES, 'UTF-8'))
+                                    : 'Tidak ada catatan tambahan.' ?>
+                            </p>
+                        </div>
+                    </div>
+                <?php else: ?>
+                    <p class="review-pesanan-kosong">Pesanan ini belum memiliki review pelanggan.</p>
+                <?php endif; ?>
+            </section>
+        </div>
     </div>
     
     <!-- MODAL PESANAN SUDAH LUNAS -->

@@ -151,6 +151,7 @@ include 'includes/sidebar.php';
                             <th>Nama Pelanggan</th>
                             <th>Review</th>
                             <th>Catatan Review</th>
+                            <th>Detail Pesanan</th>
                         </tr>
                     </thead>
 
@@ -181,12 +182,17 @@ include 'includes/sidebar.php';
                                             <span class="teks-kosong">Tidak ada catatan</span>
                                         <?php endif; ?>
                                     </td>
+
+                                    <td class="kolom-detail-pesanan">
+                                        <a href="detail-pesanan.php?id_pesanan=<?= urlencode((string) $review['id_pesanan']) ?>&from=lihat-review.php"
+                                            class="btn-detail">Lihat Detail &gt;</a>
+                                    </td>
                                 </tr>
                             <?php endforeach; ?>
 
                         <?php else: ?>
                             <tr>
-                                <td colspan="4" class="data-kosong">
+                                <td colspan="5" class="data-kosong">
                                     <?= $cari !== '' ? 'Tidak ada review yang cocok dengan pencarian.' : 'Belum ada review pelanggan.' ?>
                                 </td>
                             </tr>

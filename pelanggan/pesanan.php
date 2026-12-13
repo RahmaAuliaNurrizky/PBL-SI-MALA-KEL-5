@@ -62,6 +62,7 @@ include 'includes/sidebar.php';
                         <?php foreach ($pesanan as $item): ?>
                             <?php
                             $status = strtolower(trim($item['status_pesanan'] ?? ''));
+                            $status_final = in_array($status, ['diantar', 'diambil'], true);
                             $status_class = match ($status) {
                                 'menunggu' => 'status-menunggu',
                                 'dijemput' => 'status-dijemput',
@@ -82,7 +83,11 @@ include 'includes/sidebar.php';
                                 </td>
                                 <td>
                                     <a href="progress.php?id=<?= htmlspecialchars($item['id_pesanan']) ?>" class="detail-button">
-                                        Lihat Detail
+                                        <?php if ($status_final): ?>
+                                            <?= empty($item['review']) ? 'Berikan Review' : 'Lihat Review' ?>
+                                        <?php else: ?>
+                                            Lihat Detail
+                                        <?php endif; ?>
                                         <span>›</span>
                                     </a>
                                 </td>

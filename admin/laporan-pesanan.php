@@ -284,15 +284,15 @@ function tanggalIndonesia($tanggal, $denganJam = false) {
     ];
 
     $waktu = strtotime($tanggal);
-    
+
     $hasil = date('d', $waktu) . ' ' .
         $bulan[(int) date('n', $waktu)] . ' ' .
         date('Y', $waktu);
-    
-        if ($denganJam) {
+
+    if ($denganJam) {
         $hasil .= ', ' . date('H.i', $waktu);
     }
-    
+
     return $hasil;
 }
 
@@ -429,7 +429,7 @@ $laporanDitampilkan = isset($_GET['tampilkan']);
             </div>
         </div>
     </section>
-    
+
     <div class="tombol-export">
         <a href="?<?= http_build_query(array_merge($_GET, ['export' => 'pdf'])) ?>"
         class="btn-export btn-pdf">
@@ -469,7 +469,6 @@ $laporanDitampilkan = isset($_GET['tampilkan']);
             <table class="tabel-riwayat">
                 <thead>
                     <tr>
-                        <!-- <th>Tanggal & Waktu</th> -->
                         <th>Kode Pesanan</th>
                         <th>Nama Pelanggan</th>
                         <th>Jenis Pesanan</th>
@@ -483,43 +482,34 @@ $laporanDitampilkan = isset($_GET['tampilkan']);
 
                 <tbody>
                     <?php if (count($pesanan) > 0): ?>
-                        <?php
-                        $tanggalTerakhir = '';
-                        ?>
+                        <?php $tanggalSebelumnya = null; ?>
                         <?php foreach ($pesanan as $p): ?>
                             <?php
-                            $tanggalGrup = date('Y-m-d', strtotime((string) ($p['tanggal_waktu'] ?? '')));
                             $statusClass = strtolower(preg_replace('/[^a-z0-9]+/i', '-', (string) ($p['status_pesanan'] ?? '')));
                             $bayarClass = strtolower(preg_replace('/[^a-z0-9]+/i', '-', (string) ($p['status_pembayaran'] ?? '')));
+                            $tanggalGrup = date('Y-m-d', strtotime($p['tanggal_waktu']));
                             ?>
 
-                            <!-- PEMISAH TANGGAL -->
-                            <?php if ($tanggalGrup !== $tanggalTerakhir): ?>
+                            <?php if ($tanggalGrup !== $tanggalSebelumnya): ?>
                                 <tr class="baris-tanggal">
-                                    <td colspan="9">
-                                        <div class="tanggal-grup">
+                                    <td colspan="8">
+                                        <span class="label-tanggal">
                                             <i data-lucide="calendar-days"></i>
-                                            <span>
-                                                <?= tanggalIndonesia($p['tanggal_waktu']) ?>
-                                            </span>
-                                        </div>
+                                            <?= tanggalIndonesia($p['tanggal_waktu']) ?>
+                                        </span>
                                     </td>
                                 </tr>
-
-                                <?php
-                                $tanggalTerakhir = $tanggalGrup;
-                                ?>
-
+                                <?php $tanggalSebelumnya = $tanggalGrup; ?>
                             <?php endif; ?>
 
-                            <!-- DATA PESANAN -->
                             <tr>
-                                <?= tanggalIndonesia($p['tanggal_waktu'], true) ?>
                                 <td class="kode-laporan">#LD-<?= htmlspecialchars((string) ($p['id_pesanan'] ?? '-')) ?></td>
                                 <td><?= htmlspecialchars((string) ($p['nama_user'] ?? '-')) ?></td>
                                 <td><?= htmlspecialchars((string) ($p['jenis_pesanan'] ?? '-')) ?></td>
                                 <td class="kolom-layanan">
-                                    <span title="<?= htmlspecialchars((string) ($p['layanan'] ?? '-')) ?>"><?= htmlspecialchars((string) ($p['layanan'] ?? '-')) ?></span>
+                                    <span title="<?= htmlspecialchars((string) ($p['layanan'] ?? '-')) ?>">
+                                        <?= htmlspecialchars((string) ($p['layanan'] ?? '-')) ?>
+                                    </span>
                                 </td>
                                 <td class="harga-laporan">Rp<?= number_format((float) ($p['total_harga'] ?? 0), 0, ',', '.') ?></td>
                                 <td>
@@ -529,13 +519,13 @@ $laporanDitampilkan = isset($_GET['tampilkan']);
                                     <span class="badge-laporan bayar-<?= htmlspecialchars($bayarClass) ?>"><?= htmlspecialchars((string) ($p['status_pembayaran'] ?? '-')) ?></span>
                                 </td>
                                 <td>
-                                    <a href="detail-pesanan.php?id_pesanan=<?= urlencode($p['id_pesanan']) ?>&from=laporan-pesanan.php" class="btn-detail-laporan">Detail > </a>
+                                    <a href="detail-pesanan.php?id_pesanan=<?= urlencode((string) $p['id_pesanan']) ?>&from=laporan-pesanan.php" class="btn-detail-laporan">Detail &gt;</a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
                     <?php else: ?>
                         <tr>
-                            <td colspan="9" class="laporan-kosong">
+                            <td colspan="8" class="laporan-kosong">
                                 <i data-lucide="inbox"></i>
                                 <p>Data transaksi tidak ditemukan.</p>
                             </td>

@@ -71,11 +71,15 @@ try {
     if ($user['role'] === 'Pelanggan' && preg_match('/^Mala\d{4}$/', $password)) {
         $_SESSION['wajib_ganti_password'] = true;
 
+        session_write_close();
+
         header('Location: ../pelanggan/ubah-password.php');
         exit;
     }
 
     unset($_SESSION['wajib_ganti_password']);
+
+    session_write_close();
 
     if ($user['role'] === 'Pelanggan') {
         header('Location: ../pelanggan/dashboard.php');
